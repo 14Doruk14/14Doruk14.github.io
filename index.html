@@ -445,7 +445,7 @@ figcaption { font-family: var(--f-mono); font-size: 12px; color: var(--muted); m
       </article>
 
       <article class="card" data-id="valiz" data-cat="robotik goruntu" tabindex="0" role="button" aria-label="Kişi Takip Eden Valiz ayrıntıları">
-        <div class="thumb"><img src="media/valiz_test.webp" alt="Takip testi için çekilmiş kısa video" loading="lazy"></div>
+        <div class="thumb"><img src="media/valiz_takip.webp" alt="YOLO ve Kalman kutularıyla kişi takibi" loading="lazy"></div>
         <div class="card-top"><span class="where">Kişisel proje</span><span class="status wip">Geliştiriliyor</span></div>
         <h3>Kişi Takip Eden Valiz</h3>
         <p>Sahibini kamerayla tanıyıp mesafesini koruyarak arkasından gelen tekerlekli valiz robotu.</p>
@@ -592,7 +592,7 @@ const P = {
   "valiz": {
     where: "Kişisel proje", status: ["wip", "Geliştiriliyor"], title: "Kişi Takip Eden Valiz",
     sub: "Sahibini kalabalıkta kaybetmeden peşinden gelen valiz.",
-    media: [["media/valiz_test.webp", "Takip algoritmasını denemek için çekilen test kaydı"]],
+    media: [["media/valiz_takip.webp", "Gerçek kayıtta takip: yeşil ince kutu YOLO, turuncu kalın kutu Kalman. Kişi kadrajdan çıkınca Kalman tahmini sürdürüyor."], ["media/valiz_test.webp", "İşlenmemiş test kaydı"]],
     lab: ["kalman", "Yeşil: YOLO ölçümü · Turuncu: Kalman tahmini · Kişi görünmediğinde tahmin devam ediyor"],
     text: ["Kamera görüntüsünde kişiler YOLO ile bulunuyor. Sahibi ilk karede kilitleniyor ve sonraki karelerde kutular IoU ile eşleştiriliyor.",
            "Biri önünden geçtiğinde ya da tespit bir iki kare kaçtığında Kalman filtresi kutunun nereye gideceğini tahmin ediyor. Valiz bu sayede sahibini başka birine karıştırmadan takibe devam ediyor."],
@@ -603,7 +603,7 @@ const P = {
   "valiz2": {
     where: "Yeniden yazım", status: ["wip", "ROS aşaması"], title: "Valiz 2",
     sub: "Valiz projesini her satırını anlayarak, adım adım baştan yazmak.",
-    media: [],
+    media: [["media/valiz_takip.webp", "adim3b_video.py çıktısı: YOLO11n tespiti (yeşil), Kalman kutusu (turuncu), hız ve kayıp kare sayacı"]],
     lab: ["kalman", "Kalman kutusu: ölçüm kaybolunca tahmin sürüyor, geri gelince yeniden kilitleniyor"],
     text: ["İlk sürümde çalışan ama tam anlamadığım parçaları tek tek yeniden yazdım: kamera kaynağı, kişi tespiti, Kalman kutusu, eşleme kapısı ve ölçüm araçları.",
            "Gerçek kayıtlar üzerinde eski IoU eşlemesiyle yenisini karşılaştırdım. Şimdi modüller ROS 2 düğümlerine bölünüyor: video yayıncısı, tespit düğümü ve takip düğümü konu üzerinden konuşuyor."],
