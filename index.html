@@ -310,6 +310,13 @@ figcaption { font-family: var(--f-mono); font-size: 12px; color: var(--muted); m
 .lab canvas { display: block; width: 100%; height: 240px; }
 .lab-cap { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 8px 12px; border-top: 1px solid var(--line); background: var(--surface); font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
 .lab-cap b { color: var(--accent); font-weight: 500; }
+.viewer { position: relative; }
+.viewer canvas { height: 340px; cursor: grab; touch-action: none; }
+.viewer canvas:active { cursor: grabbing; }
+.stl-load { position: absolute; inset: 0 0 42px; display: grid; place-items: center; font-family: var(--f-mono); font-size: 12px; color: var(--muted); pointer-events: none; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.seg button { border: 0; background: var(--bg); padding: 4px 10px; font-family: var(--f-mono); font-size: 12px; cursor: pointer; color: var(--muted); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
 
 .p-h { font-family: var(--f-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent); margin: 0 0 10px; font-weight: 500; }
 .p-text p { margin: 0 0 10px; max-width: 62ch; }
@@ -558,6 +565,7 @@ const P = {
             ["media/kiskac_model.jpg", "Kıskaç v5 modeli: tam açık, iç açıklık 79 mm, M tutma merkezi"],
             ["media/kol_eklemleri.jpg", "Kalibrasyon için işaretlenmiş eklem noktaları ve servo kanalları"]],
     lab: ["packet", "Sistemde akan veri: Pi'den STM32'ye komut, STM32'den servolara PWM"],
+    stl: [["media/kol_kapali.stl", "Kıskaç kapalı · 4 mm"], ["media/kol_acik.stl", "Kıskaç açık · 79 mm"]],
     text: ["Görev: satranç tahtasında kolun erişebildiği karelerdeki küp ve silindirleri bul, sınıflandır ve ayrı kutulara koy. Hazır YOLO yok; görüntü işleme hattı homografi, bölütleme ve kontur dairesellik ölçüsü (4πA/P²) ile kendi yazdığım kod.",
            "Kol paralel çubuklu olduğu için uç tabla duruşa göre eğiliyor. Bu yüzden ileri kinematiği modelden birebir Python'a taşıdım ve 0,5° ızgaralı bir IK tablosu kurdum. 2.501 açı çiftinin 787'sinde mekanizma kapanmıyor; tablo bu bölgeye 3°'den fazla yaklaşmıyor."],
     steps: [["Pi 5 görüntüyü alır", "Homografi ile pikselden milimetreye geçer, nesneyi sınıflandırır."],
@@ -980,6 +988,9 @@ const LABS = {
       if (d.media.length > 1) h += '<div class="media-nav"><span id="m-count">1 / ' + d.media.length + '</span><span class="btns"><button id="m-prev" aria-label="Önceki görsel">←</button><button id="m-next" aria-label="Sonraki görsel">→</button></span></div>';
       h += '</div>';
     }
+    if (d.stl) h += '<div><h3 class="p-h">3B model · STL</h3><div class="lab viewer"><canvas id="stl" aria-label="Döndürülebilir 3B robot kol modeli"></canvas><div class="stl-load" id="stl-load">Model yükleniyor…</div>' +
+      '<div class="lab-cap"><span class="seg" role="group" aria-label="Kıskaç durumu">' + d.stl.map((s, k) => '<button type="button" data-stl="' + k + '" aria-pressed="' + (k ? 'false' : 'true') + '">' + esc(s[1]) + '</button>').join('') +
+      '</span><span>Sürükle: döndür · Tekerlek: yakınlaştır</span></div></div><figcaption>Kinematik modelden çıkan montaj; ölçüler mm.</figcaption></div>';
     if (d.lab) h += '<div><h3 class="p-h">Canlı şema</h3><div class="lab"><canvas id="lab" aria-label="' + esc(d.lab[1]) + '"></canvas><div class="lab-cap" id="lab-cap"></div></div><figcaption>' + esc(d.lab[1]) + '</figcaption></div>';
     h += '<div class="p-text"><h3 class="p-h">Ne yapıyor</h3>' + d.text.map(p => '<p>' + esc(p) + '</p>').join('') + '</div>';
     h += '<div><h3 class="p-h">Nasıl çalışıyor</h3><ol class="p-steps">' + d.steps.map(s => '<li><b>' + esc(s[0]) + '</b><br><span>' + esc(s[1]) + '</span></li>').join('') + '</ol></div>';
@@ -1001,6 +1012,68 @@ const LABS = {
     }
     body.querySelectorAll('[data-go]').forEach(b => b.onclick = () => open(b.dataset.go, null, true));
     startLab(d);
+    if (d.stl) startSTL(d);
+  }
+
+  /* ---- STL görüntüleyici (three.js ancak gerekince yüklenir) ---- */
+  const LIBS = ["https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js",
+                "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/STLLoader.js",
+                "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"];
+  let libP = null; const geoCache = {};
+  function loadLibs() {
+    if (!libP) libP = LIBS.reduce((p, u) => p.then(() => new Promise((ok, no) => {
+      const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => no(new Error(u)); document.head.appendChild(s);
+    })), Promise.resolve());
+    return libP;
+  }
+  function startSTL(d) {
+    const cv = document.getElementById('stl'), msg = document.getElementById('stl-load');
+    loadLibs().then(() => {
+      if (!cv.isConnected) return;
+      const T = THREE;
+      const renderer = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true });
+      renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+      const scene = new T.Scene();
+      const cam = new T.PerspectiveCamera(35, 1, 1, 5000);
+      scene.add(new T.HemisphereLight(0xffffff, 0x445566, 0.9));
+      const sun = new T.DirectionalLight(0xffffff, 0.9); sun.position.set(200, 300, 150); scene.add(sun);
+      const fill = new T.DirectionalLight(0xffffff, 0.35); fill.position.set(-200, 100, -150); scene.add(fill);
+      const mat = new T.MeshStandardMaterial({ color: new T.Color(C.accent), roughness: 0.55, metalness: 0.05 });
+      const grid = new T.GridHelper(300, 15, new T.Color(C.muted), new T.Color(C.line)); scene.add(grid);
+      const mesh = new T.Mesh(new T.BufferGeometry(), mat); scene.add(mesh);
+      const ctl = new T.OrbitControls(cam, cv);
+      ctl.enableDamping = true; ctl.autoRotate = !reduce; ctl.autoRotateSpeed = 1.6; ctl.enablePan = false;
+      ctl.minDistance = 150; ctl.maxDistance = 900;
+      ctl.addEventListener('start', () => { ctl.autoRotate = false; });
+      cam.position.set(330, 220, 330); ctl.target.set(0, 75, 0);
+      let pop = 1;
+      function show(k) {
+        const url = d.stl[k][0];
+        const use = g => { mesh.geometry = g; pop = 0.92; msg.hidden = true; };
+        if (geoCache[url]) return use(geoCache[url]);
+        msg.hidden = false; msg.textContent = 'Model yükleniyor…';
+        new T.STLLoader().load(url, g => {
+          g.computeBoundingBox(); const b = g.boundingBox;
+          g.translate(-(b.min.x + b.max.x) / 2, -b.min.y, -(b.min.z + b.max.z) / 2);
+          g.computeVertexNormals(); geoCache[url] = g; use(g);
+        }, undefined, () => { msg.textContent = 'Model yüklenemedi.'; });
+      }
+      body.querySelectorAll('[data-stl]').forEach(b => b.onclick = () => {
+        body.querySelectorAll('[data-stl]').forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+        show(+b.dataset.stl);
+      });
+      show(0);
+      function size() { const r = cv.getBoundingClientRect(); renderer.setSize(r.width, r.height, false); cam.aspect = r.width / r.height; cam.updateProjectionMatrix(); }
+      size(); const ro = new ResizeObserver(size); ro.observe(cv);
+      const tick = () => {
+        if (!cv.isConnected) { ro.disconnect(); ctl.dispose(); renderer.dispose(); return; }
+        mat.color.set(C.accent);
+        pop += (1 - pop) * 0.15; mesh.scale.setScalar(pop);
+        ctl.update(); renderer.render(scene, cam);
+        requestAnimationFrame(tick);
+      };
+      tick();
+    }).catch(() => { if (msg) msg.textContent = '3B görüntüleyici yüklenemedi.'; });
   }
 
   function startLab(d) {
