@@ -1,0 +1,1214 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Doruk Öğüt: robotik, gömülü sistemler, ROS 2 ve görüntü işleme projeleri.">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>Doruk Öğüt Projeler</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: teknik çizim kağıdı — solda kimlik, sağda imleci izleyen kol; kartlara tıklayınca sağdan büyüyen ayrıntı paneli */
+:root {
+  --bg: #EDF0F4;
+  --surface: #FFFFFF;
+  --ink: #0F1B2D;
+  --muted: #586578;
+  --line: #CDD4DE;
+  --grid: rgba(15, 27, 45, 0.06);
+  --accent: #C98200;
+  --accent-ink: #1A1200;
+  --accent-soft: rgba(201, 130, 0, 0.13);
+  --ok: #1E7A4C;
+  --ok-soft: rgba(30, 122, 76, 0.12);
+  --wip: #A35A00;
+  --wip-soft: rgba(201, 130, 0, 0.14);
+  --plan: #4A5C78;
+  --plan-soft: rgba(74, 92, 120, 0.12);
+  --meas: #2E9E5B;
+  --scrim: rgba(12, 19, 30, 0.45);
+  --f-display: "Chakra Petch", "Segoe UI", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0C131E; --surface: #131C2A; --ink: #E4EAF2; --muted: #93A0B4; --line: #26324A;
+    --grid: rgba(228, 234, 242, 0.05);
+    --accent: #FFB21E; --accent-ink: #1A1200; --accent-soft: rgba(255, 178, 30, 0.14);
+    --ok: #5BD49A; --ok-soft: rgba(91, 212, 154, 0.12);
+    --wip: #FFB21E; --wip-soft: rgba(255, 178, 30, 0.13);
+    --plan: #9DB0CF; --plan-soft: rgba(157, 176, 207, 0.12);
+    --meas: #5BD49A; --scrim: rgba(0, 0, 0, 0.6);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0C131E; --surface: #131C2A; --ink: #E4EAF2; --muted: #93A0B4; --line: #26324A;
+  --grid: rgba(228, 234, 242, 0.05);
+  --accent: #FFB21E; --accent-ink: #1A1200; --accent-soft: rgba(255, 178, 30, 0.14);
+  --ok: #5BD49A; --ok-soft: rgba(91, 212, 154, 0.12);
+  --wip: #FFB21E; --wip-soft: rgba(255, 178, 30, 0.13);
+  --plan: #9DB0CF; --plan-soft: rgba(157, 176, 207, 0.12);
+  --meas: #5BD49A; --scrim: rgba(0, 0, 0, 0.6);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+  color: var(--ink);
+  font-family: var(--f-body);
+  font-size: 16px;
+  line-height: 1.6;
+}
+body.lock { overflow: hidden; }
+.wrap {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+
+/* ---------- Üst bar ---------- */
+.top {
+  display: flex; justify-content: space-between; align-items: center; gap: 16px;
+  padding-block: 20px;
+  font-family: var(--f-mono); font-size: 13px; color: var(--muted);
+}
+.top .mark { font-family: var(--f-display); font-weight: 700; font-size: 18px; color: var(--ink); letter-spacing: 0.02em; }
+.top .mark span { color: var(--accent); }
+.top nav { display: flex; gap: 20px; flex-wrap: wrap; }
+.top nav a { text-decoration: none; }
+.top nav a:hover { color: var(--accent); }
+
+/* ---------- Hero ---------- */
+.hero {
+  display: grid; grid-template-columns: 1.05fr 1fr; gap: 40px; align-items: center;
+  padding-block: 32px 56px;
+}
+.hero > * { min-width: 0; }
+.eyebrow {
+  font-family: var(--f-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.14em;
+  color: var(--accent); display: inline-flex; align-items: center; gap: 10px;
+}
+.eyebrow::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); animation: pulse 2s ease-in-out infinite; }
+@keyframes pulse { 50% { opacity: 0.25; } }
+h1 {
+  font-family: var(--f-display); font-weight: 700;
+  font-size: clamp(2.6rem, 6vw, 4.4rem); line-height: 0.98; letter-spacing: -0.01em;
+  margin: 18px 0 20px; text-wrap: balance;
+}
+h1 .line { display: block; overflow: hidden; }
+h1 .line > span { display: inline-block; animation: rise 0.9s cubic-bezier(.2,.8,.2,1) both; }
+h1 .line:nth-child(2) > span { animation-delay: 0.12s; color: var(--accent); }
+@keyframes rise { from { transform: translateY(105%); } }
+.lede { font-size: 1.1rem; color: var(--muted); max-width: 52ch; margin: 0 0 28px; }
+.hero-meta { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: var(--f-mono); font-size: 14px; font-weight: 500;
+  padding: 11px 18px; border-radius: 6px; text-decoration: none; cursor: pointer;
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+  transition: transform .2s, border-color .2s, background .2s;
+}
+.btn:hover { transform: translateY(-2px); border-color: var(--accent); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+
+.rig { position: relative; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); overflow: hidden; }
+.rig canvas { display: block; width: 100%; height: 360px; cursor: crosshair; touch-action: none; }
+.rig-bar {
+  display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px 18px;
+  border-top: 1px solid var(--line); padding: 10px 14px;
+  font-family: var(--f-mono); font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums;
+}
+.rig-bar b { color: var(--ink); font-weight: 500; }
+.rig-tag { position: absolute; top: 12px; left: 14px; font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+
+/* ---------- Bölümler ---------- */
+section { padding-block: 56px; }
+.sec-head { display: flex; justify-content: space-between; align-items: end; gap: 20px; flex-wrap: wrap; margin-bottom: 28px; }
+h2 { font-family: var(--f-display); font-weight: 700; font-size: clamp(1.8rem, 3.5vw, 2.4rem); margin: 0; line-height: 1.1; text-wrap: balance; }
+.sec-head p { margin: 6px 0 0; color: var(--muted); }
+
+.filters { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip-btn {
+  font-family: var(--f-mono); font-size: 13px; padding: 7px 14px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--surface); color: var(--muted); transition: all .2s;
+}
+.chip-btn:hover { color: var(--ink); border-color: var(--muted); }
+.chip-btn[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.card {
+  position: relative; display: flex; flex-direction: column; gap: 14px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+  padding: 24px; overflow: hidden; cursor: pointer; text-align: left;
+  transition: transform .35s cubic-bezier(.2,.8,.2,1), border-color .35s, box-shadow .35s;
+}
+.card::after {
+  content: ""; position: absolute; left: 0; right: 0; top: -40%; height: 40%;
+  background: linear-gradient(180deg, transparent, var(--accent-soft), transparent);
+  pointer-events: none; opacity: 0;
+}
+.card:hover, .card:focus-visible { transform: translateY(-4px); border-color: var(--accent); box-shadow: 0 18px 40px -24px rgba(0,0,0,.35); }
+.card:hover::after { opacity: 1; animation: scan 1.4s ease-in-out; }
+@keyframes scan { to { top: 100%; } }
+.card.feature { grid-column: 1 / -1; display: grid; grid-template-columns: 1.3fr 1fr; gap: 28px; }
+.card.feature > * { min-width: 0; }
+.card.feature .col { display: flex; flex-direction: column; gap: 14px; }
+.card.in { animation: cardIn .6s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes cardIn { from { transform: translateY(18px); } }
+.card[hidden] { display: none !important; }
+.thumb {
+  margin: -24px -24px 0; height: 190px; overflow: hidden; border-bottom: 1px solid var(--line); background: var(--bg);
+}
+.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .6s cubic-bezier(.2,.8,.2,1); }
+.thumb img.pix { image-rendering: pixelated; object-fit: contain; padding: 10px; }
+.card:hover .thumb img { transform: scale(1.05); }
+.feature .thumb { margin: 0; height: auto; aspect-ratio: 4 / 3; max-width: 100%; border: 1px solid var(--line); border-radius: 8px; }
+.more {
+  font-family: var(--f-mono); font-size: 12px; color: var(--accent); display: inline-flex; align-items: center; gap: 6px;
+}
+.more::after { content: "→"; transition: transform .25s; }
+.card:hover .more::after { transform: translateX(4px); }
+
+.card-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.where { font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
+.status {
+  font-family: var(--f-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em;
+  padding: 4px 10px; border-radius: 999px; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+}
+.status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.status.wip { color: var(--wip); background: var(--wip-soft); }
+.status.wip::before { animation: pulse 1.6s infinite; }
+.status.ok { color: var(--ok); background: var(--ok-soft); }
+.status.plan { color: var(--plan); background: var(--plan-soft); }
+
+.card h3 { font-family: var(--f-display); font-weight: 600; font-size: 1.45rem; line-height: 1.15; margin: 0; text-wrap: balance; }
+.card.feature h3 { font-size: 2rem; }
+.card p { margin: 0; color: var(--muted); }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 4px; }
+.tag { font-family: var(--f-mono); font-size: 12px; padding: 3px 9px; border-radius: 4px; border: 1px solid var(--line); color: var(--muted); }
+
+.flow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-family: var(--f-mono); font-size: 12px; }
+.flow .node { border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; background: var(--bg); }
+.flow .bus { color: var(--accent); position: relative; padding: 0 4px; }
+.flow .bus::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: -3px; height: 2px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent); background-size: 200% 100%;
+  animation: flow 1.6s linear infinite;
+}
+@keyframes flow { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+
+/* Diğer çalışmalar: küçük kutular */
+.mini-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.mini {
+  display: flex; flex-direction: column; gap: 8px; padding: 18px 20px;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px; cursor: pointer; text-align: left;
+  transition: transform .3s cubic-bezier(.2,.8,.2,1), border-color .3s;
+}
+.mini:hover, .mini:focus-visible { transform: translateY(-3px); border-color: var(--accent); }
+.mini .kind { font-family: var(--f-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent); }
+.mini h3 { font-family: var(--f-display); font-weight: 600; font-size: 1.15rem; line-height: 1.2; margin: 0; }
+.mini p { margin: 0; color: var(--muted); font-size: 14px; }
+
+/* ---------- Yetenekler ---------- */
+.skills { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+.skill h4 { font-family: var(--f-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent); margin: 0 0 12px; font-weight: 500; }
+.skill ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.skill li { border-bottom: 1px dashed var(--line); padding-bottom: 6px; }
+
+/* ---------- İletişim ---------- */
+.contact {
+  border: 1px solid var(--line); border-radius: 10px; background: var(--surface);
+  padding: 32px; display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap;
+}
+.contact h2 { font-size: clamp(1.6rem, 3vw, 2.1rem); }
+.contact p { margin: 8px 0 0; color: var(--muted); }
+.links { display: flex; flex-wrap: wrap; gap: 10px; }
+.phone { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 14px; margin-top: 16px; }
+.phone-label { font-family: var(--f-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--muted); }
+.phone-num { font-family: var(--f-display); font-weight: 600; font-size: 1.5rem; letter-spacing: 0.02em; text-decoration: none; user-select: all; font-variant-numeric: tabular-nums; }
+.phone-num:hover { color: var(--accent); }
+.copy { font-family: var(--f-mono); font-size: 12px; padding: 6px 12px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); cursor: pointer; transition: border-color .2s; }
+.copy:hover { border-color: var(--accent); }
+.copy.done { border-color: var(--ok); color: var(--ok); }
+footer { padding-block: 32px 48px; font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
+
+/* ---------- Ayrıntı paneli ---------- */
+.scrim {
+  position: fixed; inset: 0; z-index: 40; background: var(--scrim);
+  backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px);
+  opacity: 0; transition: opacity .35s;
+}
+.scrim.on { opacity: 1; }
+.panel {
+  position: fixed; top: 0; right: 0; bottom: 0; z-index: 50;
+  width: min(620px, 100%);
+  background: var(--surface); border-left: 1px solid var(--line);
+  box-shadow: -30px 0 60px -30px rgba(0,0,0,.45);
+  display: flex; flex-direction: column;
+  transform: translateX(104%); transition: transform .5s cubic-bezier(.2,.8,.2,1);
+}
+.panel.on { transform: none; }
+.panel-head {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  padding: calc(14px + env(safe-area-inset-top, 0px)) max(20px, env(safe-area-inset-right, 0px)) 14px 24px;
+  border-bottom: 1px solid var(--line);
+  font-family: var(--f-mono); font-size: 12px; color: var(--muted);
+}
+.icon-btn {
+  width: 36px; height: 36px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg);
+  cursor: pointer; display: grid; place-items: center; font-size: 16px; transition: border-color .2s, transform .2s;
+}
+.icon-btn:hover { border-color: var(--accent); transform: rotate(90deg); }
+.panel-body {
+  flex: 1; overflow-y: auto; overscroll-behavior: contain;
+  padding: 24px max(24px, env(safe-area-inset-right, 0px)) calc(32px + env(safe-area-inset-bottom, 0px)) 24px;
+  display: flex; flex-direction: column; gap: 22px;
+}
+.panel-body > * { min-width: 0; }
+.p-title { font-family: var(--f-display); font-weight: 700; font-size: clamp(1.8rem, 4vw, 2.4rem); line-height: 1.05; margin: 8px 0 0; text-wrap: balance; }
+.p-sub { color: var(--muted); margin: 10px 0 0; font-size: 1.05rem; }
+.reveal > * { animation: pin .55s cubic-bezier(.2,.8,.2,1) both; }
+.reveal > *:nth-child(2) { animation-delay: .06s; }
+.reveal > *:nth-child(3) { animation-delay: .12s; }
+.reveal > *:nth-child(4) { animation-delay: .18s; }
+.reveal > *:nth-child(5) { animation-delay: .24s; }
+.reveal > *:nth-child(6) { animation-delay: .30s; }
+.reveal > *:nth-child(n+7) { animation-delay: .36s; }
+@keyframes pin { from { transform: translateY(14px); opacity: .001; } }
+
+.media { position: relative; }
+.media-track {
+  display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 10px; border-radius: 8px;
+  scrollbar-width: none;
+}
+.media-track::-webkit-scrollbar { display: none; }
+.media-track figure { flex: 0 0 100%; min-width: 0; margin: 0; scroll-snap-align: start; }
+.media-track img { width: 100%; max-width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); }
+.media-track img.pix { image-rendering: pixelated; object-fit: contain; }
+.media-track img.wide { aspect-ratio: 16 / 9; }
+figcaption { font-family: var(--f-mono); font-size: 12px; color: var(--muted); margin-top: 8px; }
+.media-nav { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
+.media-nav .btns { display: flex; gap: 6px; }
+.media-nav button { width: 32px; height: 32px; border-radius: 6px; border: 1px solid var(--line); background: var(--bg); cursor: pointer; }
+.media-nav button:hover { border-color: var(--accent); }
+
+.lab { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: var(--bg); }
+.lab canvas { display: block; width: 100%; height: 240px; }
+.lab-cap { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 8px 12px; border-top: 1px solid var(--line); background: var(--surface); font-family: var(--f-mono); font-size: 12px; color: var(--muted); }
+.lab-cap b { color: var(--accent); font-weight: 500; }
+
+.p-h { font-family: var(--f-mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--accent); margin: 0 0 10px; font-weight: 500; }
+.p-text p { margin: 0 0 10px; max-width: 62ch; }
+.p-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0; counter-reset: s; }
+.p-steps li { position: relative; padding: 0 0 16px 34px; counter-increment: s; }
+.p-steps li::before {
+  content: counter(s); position: absolute; left: 0; top: 1px; width: 22px; height: 22px; border-radius: 50%;
+  border: 1.5px solid var(--accent); color: var(--accent); font-family: var(--f-mono); font-size: 11px; display: grid; place-items: center; background: var(--surface);
+}
+.p-steps li::after { content: ""; position: absolute; left: 11px; top: 25px; bottom: 2px; width: 1.5px; background: var(--line); }
+.p-steps li:last-child::after { display: none; }
+.p-steps b { font-weight: 600; }
+.p-steps span { color: var(--muted); }
+.p-specs { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; font-size: 14px; border-top: 1px solid var(--line); padding-top: 14px; }
+.p-specs dt { font-family: var(--f-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); padding-top: 3px; }
+.p-specs dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.p-prog { display: flex; flex-direction: column; gap: 8px; }
+.step { display: grid; grid-template-columns: 18px 1fr; gap: 10px; align-items: center; font-size: 14px; }
+.step i { width: 14px; height: 14px; border-radius: 3px; border: 1.5px solid var(--line); }
+.step.done i { background: var(--ok); border-color: var(--ok); }
+.step.now i { border-color: var(--accent); background: var(--accent-soft); animation: pulse 1.6s infinite; }
+.step.done span { color: var(--muted); }
+.p-foot { display: flex; justify-content: space-between; gap: 10px; border-top: 1px solid var(--line); padding-top: 16px; }
+
+@media (max-width: 860px) {
+  .hero, .card.feature { grid-template-columns: 1fr; }
+  .skills { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mini-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .grid, .mini-grid { grid-template-columns: 1fr; }
+  .top nav { display: none; }
+  .rig canvas { height: 280px; }
+  .card { padding: 20px; }
+  .thumb { margin: -20px -20px 0; }
+  .contact { padding: 22px; }
+  .lab canvas { height: 200px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+::view-transition-group(proje) { animation-duration: .5s; animation-timing-function: cubic-bezier(.2,.8,.2,1); }
+</style>
+</head>
+<body>
+
+
+<div class="wrap">
+  <header class="top">
+    <div class="mark">DÖ<span>/</span>lab</div>
+    <nav>
+      <a href="#projeler">Projeler</a>
+      <a href="#diger">Diğer</a>
+      <a href="#yetenekler">Yetenekler</a>
+      <a href="#iletisim">İletişim</a>
+    </nav>
+  </header>
+
+  <div class="hero">
+    <div>
+      <div class="eyebrow">Robotik · Gömülü · Görüntü İşleme · ROS 2</div>
+      <h1><span class="line"><span>Doruk Öğüt</span></span><span class="line"><span>makine yapar.</span></span></h1>
+      <p class="lede">Kamerayla gören, mikrodenetleyiciyle karar veren ve servolarla hareket eden sistemler yazıyorum. Görüntü işlemeyi kütüphanesiz C ile, kinematiği elle türetiyorum.</p>
+      <div class="hero-meta">
+        <a class="btn primary" href="#projeler">Projelere bak ↓</a>
+        <a class="btn" href="#iletisim">İletişime geç</a>
+      </div>
+    </div>
+    <div class="rig">
+      <div class="rig-tag">2-DOF ters kinematik · imleci getir</div>
+      <canvas id="arm" aria-label="İmleci takip eden iki eklemli robot kol animasyonu"></canvas>
+      <div class="rig-bar">
+        <span>θ₁ <b id="t1">0.0°</b></span>
+        <span>θ₂ <b id="t2">0.0°</b></span>
+        <span>x <b id="px">0</b> mm</span>
+        <span>y <b id="py">0</b> mm</span>
+        <span>kıskaç <b id="gr">açık</b></span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section id="projeler">
+  <div class="wrap">
+    <div class="sec-head">
+      <div>
+        <h2>Projeler</h2>
+        <p>Bir projeye tıkla, ayrıntısı yanda açılsın.</p>
+      </div>
+      <div class="filters" role="group" aria-label="Projeleri filtrele">
+        <button class="chip-btn" id="f-all" data-f="all" aria-pressed="true">Tümü</button>
+        <button class="chip-btn" id="f-robot" data-f="robotik" aria-pressed="false">Robotik</button>
+        <button class="chip-btn" id="f-ros" data-f="ros" aria-pressed="false">ROS 2</button>
+        <button class="chip-btn" id="f-gomulu" data-f="gomulu" aria-pressed="false">Gömülü</button>
+        <button class="chip-btn" id="f-goruntu" data-f="goruntu" aria-pressed="false">Görüntü İşleme</button>
+        <button class="chip-btn" id="f-diger" data-f="diger" aria-pressed="false">Sinyal &amp; Oyun</button>
+      </div>
+    </div>
+
+    <div class="grid" id="grid">
+      <article class="card feature" data-id="robot-kol" data-cat="robotik gomulu goruntu" tabindex="0" role="button" aria-label="Ayıklayan Robot Kol ayrıntıları">
+        <div class="col">
+          <div class="card-top"><span class="where">Bitirme projesi</span><span class="status wip">Kalibrasyonda</span></div>
+          <h3>Ayıklayan Robot Kol</h3>
+          <p>Satranç tahtası üzerindeki küp ve silindirleri kamerayla tanıyıp ayrı kutulara taşıyan 4 servolu kol. Nesne tespiti YOLO yerine kendi yazdığım görüntü işleme hattında; eklem açıları elle türetilmiş ters kinematik tablosundan geliyor.</p>
+          <div class="flow" aria-label="Sistem akışı">
+            <span class="node">Kamera</span><span class="bus">USB</span>
+            <span class="node">Raspberry Pi 5</span><span class="bus">UART</span>
+            <span class="node">STM32F407</span><span class="bus">I²C</span>
+            <span class="node">PCA9685</span><span class="bus">PWM</span>
+            <span class="node">4× Servo</span>
+          </div>
+          <div class="tags"><span class="tag">Python</span><span class="tag">OpenCV</span><span class="tag">C · HAL</span><span class="tag">Ters kinematik</span></div>
+          <span class="more">Ayrıntıları aç</span>
+        </div>
+        <div class="thumb"><img src="media/kol_foto.jpg" alt="3B baskı robot kol, servolar ve PCA9685 kartı" loading="lazy"></div>
+      </article>
+
+      <article class="card" data-id="oda-kesif" data-cat="robotik ros" tabindex="0" role="button" aria-label="Otonom Oda Keşfi ayrıntıları">
+        <div class="thumb"><img class="pix" src="media/oda_harita.png" alt="SLAM ile çıkarılmış altıgen oda haritası" loading="lazy"></div>
+        <div class="card-top"><span class="where">ROS 2 Jazzy · Gazebo</span><span class="status wip">Keşif döngüsü</span></div>
+        <h3>Otonom Oda Keşfi</h3>
+        <p>Robot bilinmeyen bir odada sınır (frontier) hücrelerini bulup en yakınına Nav2 ile gidiyor, haritayı kendi kendine tamamlıyor.</p>
+        <div class="tags"><span class="tag">ROS 2</span><span class="tag">Nav2</span><span class="tag">SLAM</span><span class="tag">NumPy</span></div>
+        <span class="more">Ayrıntıları aç</span>
+      </article>
+
+      <article class="card" data-id="valiz" data-cat="robotik goruntu" tabindex="0" role="button" aria-label="Kişi Takip Eden Valiz ayrıntıları">
+        <div class="thumb"><img src="media/valiz_test.webp" alt="Takip testi için çekilmiş kısa video" loading="lazy"></div>
+        <div class="card-top"><span class="where">Kişisel proje</span><span class="status wip">Geliştiriliyor</span></div>
+        <h3>Kişi Takip Eden Valiz</h3>
+        <p>Sahibini kamerayla tanıyıp mesafesini koruyarak arkasından gelen tekerlekli valiz robotu.</p>
+        <div class="tags"><span class="tag">YOLO</span><span class="tag">Kalman</span><span class="tag">Raspberry Pi</span></div>
+        <span class="more">Ayrıntıları aç</span>
+      </article>
+
+      <article class="card" data-id="valiz2" data-cat="robotik ros goruntu" tabindex="0" role="button" aria-label="Valiz 2 ayrıntıları">
+        <div class="card-top"><span class="where">Yeniden yazım</span><span class="status wip">ROS aşaması</span></div>
+        <h3>Valiz 2</h3>
+        <p>İlk valizi her parçasını anlayarak sıfırdan yazdığım sürüm. Kalman filtreli takip hazır, modüller ROS 2 düğümlerine bölünüyor.</p>
+        <div class="tags"><span class="tag">ROS 2</span><span class="tag">Kalman</span><span class="tag">IoU eşleme</span></div>
+        <span class="more">Ayrıntıları aç</span>
+      </article>
+
+      <article class="card" data-id="robot-kol-2" data-cat="gomulu robotik" tabindex="0" role="button" aria-label="Robot Kol 2 ayrıntıları">
+        <div class="thumb"><img src="media/kol_eklemleri.jpg" alt="Kolun ölçüm noktaları ve servo kanalları işaretlenmiş fotoğrafı" loading="lazy"></div>
+        <div class="card-top"><span class="where">Yeniden yazım</span><span class="status wip">Komut katmanı</span></div>
+        <h3>Robot Kol 2</h3>
+        <p>Bitirme kolunun firmware dahil sıfırdan yazılan ikinci sürümü. STM32'de DMA ile UART alımı hazır.</p>
+        <div class="tags"><span class="tag">C</span><span class="tag">STM32</span><span class="tag">DMA</span></div>
+        <span class="more">Ayrıntıları aç</span>
+      </article>
+
+      <article class="card" data-id="irs" data-cat="goruntu" tabindex="0" role="button" aria-label="Işık Çubuğu ve Zırh Tespiti ayrıntıları">
+        <div class="thumb"><img src="media/zirh_sonuc.jpg" alt="RoboMaster arenasında tespit edilen zırh plakası" loading="lazy"></div>
+        <div class="card-top"><span class="where">RoboMaster · IRS</span><span class="status ok">Çalışıyor</span></div>
+        <h3>Işık Çubuğu ve Zırh Tespiti</h3>
+        <p>Python prototipini hazır kütüphane kullanmadan saf C'ye taşıdım. Rakip robotun zırh plakasını buluyor.</p>
+        <div class="tags"><span class="tag">C</span><span class="tag">Görüntü işleme</span></div>
+        <span class="more">Ayrıntıları aç</span>
+      </article>
+
+      <article class="card" data-id="p14" data-cat="diger" tabindex="0" role="button" aria-label="P14 DCT Görüntü Sıkıştırma ayrıntıları">
+        <div class="card-top"><span class="where">Grup projesi · COM-2</span><span class="status wip">Decoder</span></div>
+        <h3>P14 DCT Görüntü Sıkıştırma</h3>
+        <p>JPEG benzeri sıkıştırma zinciri: 8×8 DCT, nicemleme, zigzag ve entropi kodlama.</p>
+        <div class="tags"><span class="tag">MATLAB</span><span class="tag">DCT</span></div>
+        <span class="more">Ayrıntıları aç</span>
+      </article>
+
+      <article class="card" data-id="souls-hug" data-cat="diger" tabindex="0" role="button" aria-label="Souls Hug ayrıntıları">
+        <div class="card-top"><span class="where">Oyun · hobi</span><span class="status plan">Tasarım</span></div>
+        <h3>Souls Hug</h3>
+        <p>Zorlu aksiyon oyunlarının parodisi: düşmanlarla dövüşmek yerine onlara sarılıyorsun.</p>
+        <div class="tags"><span class="tag">UE5</span><span class="tag">C++</span></div>
+        <span class="more">Ayrıntıları aç</span>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="diger">
+  <div class="wrap">
+    <div class="sec-head"><div><h2>Diğer çalışmalar</h2><p>Ders projeleri, denemeler ve prototipler.</p></div></div>
+    <div class="mini-grid">
+      <button class="mini" data-id="ros-sim"><span class="kind">ROS 2 · Gazebo</span><h3>Simülasyon Çalışmaları</h3><p>İnsansı robot modeli, lidar simülasyonu, IMU seri köprüsü ve turtlesim denetleyicileri.</p></button>
+      <button class="mini" data-id="pid"><span class="kind">Kontrol · Arduino</span><h3>PID ile Servo Dengeleme</h3><p>MPU6050 açısını tamamlayıcı filtreyle süzüp servoyu PID ile sıfırda tutuyor.</p></button>
+      <button class="mini" data-id="yolo-kol"><span class="kind">YOLOv8 · Arduino</span><h3>Yapay Zekalı Kol Prototipi</h3><p>Kendi veri setimle eğittiğim YOLOv8 modeli nesneyi bulup Arduino'ya komut gönderiyor.</p></button>
+      <button class="mini" data-id="esp-kutu"><span class="kind">ESP32-CAM · Firebase</span><h3>Akıllı Teslim Kutusu</h3><p>Kutuya bırakılanın fotoğrafını çekip buluta yükleyen ve durumunu bildiren cihaz.</p></button>
+      <button class="mini" data-id="cnn"><span class="kind">PyTorch</span><h3>İnsan Bölütleme CNN</h3><p>Penn-Fudan veri setiyle sıfırdan eğittiğim, kamerada canlı çalışan maske ağı.</p></button>
+      <button class="mini" data-id="ne555"><span class="kind">Elektronik · Proteus</span><h3>Su Seviyesi Tespiti</h3><p>NE555 tabanlı devre ile su seviyesini algılayıp uyaran analog tasarım.</p></button>
+    </div>
+  </div>
+</section>
+
+<section id="yetenekler">
+  <div class="wrap">
+    <div class="sec-head"><div><h2>Araç kutusu</h2><p>Projelerde gerçekten kullandıklarım.</p></div></div>
+    <div class="skills">
+      <div class="skill"><h4>Gömülü</h4><ul><li>STM32 · HAL · CubeIDE</li><li>UART, I²C, PWM, DMA</li><li>Raspberry Pi 5, ESP32</li><li>Arduino, PCA9685</li></ul></div>
+      <div class="skill"><h4>Görüntü</h4><ul><li>OpenCV</li><li>Kütüphanesiz C ile işleme</li><li>YOLOv8, PyTorch</li><li>Kalman ile takip</li></ul></div>
+      <div class="skill"><h4>Robotik</h4><ul><li>ROS 2 · Nav2 · Gazebo</li><li>SLAM, frontier keşfi</li><li>Ters kinematik</li><li>PID kontrol</li></ul></div>
+      <div class="skill"><h4>Diller</h4><ul><li>C / C++</li><li>Python</li><li>MATLAB</li><li>Verilog, Git</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section id="iletisim">
+  <div class="wrap">
+    <div class="contact">
+      <div>
+        <h2>Birlikte bir şey yapalım</h2>
+        <p>Staj, iş ya da proje ortaklığı için yazabilir ya da arayabilirsin.</p>
+        <div class="phone">
+          <span class="phone-label">Telefon</span>
+          <a class="phone-num" id="phone" href="tel:+905394559109">0539 455 91 09</a>
+          <button class="copy" id="copy-phone" type="button">Kopyala</button>
+        </div>
+      </div>
+      <div class="links">
+        <a class="btn primary" href="https://github.com/14Doruk14" target="_blank" rel="noopener">GitHub ↗</a>
+        <a class="btn" href="https://www.linkedin.com/" target="_blank" rel="noopener">LinkedIn ↗</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer><div class="wrap">© 2026 Doruk Öğüt · Elle türetilmiş kinematikle çizildi.</div></footer>
+
+<div class="scrim" id="scrim" hidden></div>
+<aside class="panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="p-title" hidden>
+  <div class="panel-head">
+    <span id="p-crumb">Proje</span>
+    <button class="icon-btn" id="p-close" aria-label="Paneli kapat">✕</button>
+  </div>
+  <div class="panel-body" id="p-body"></div>
+</aside>
+
+<script>
+/* =================== Proje ayrıntıları =================== */
+const P = {
+  "robot-kol": {
+    where: "Bitirme projesi", status: ["wip", "Kalibrasyonda"], title: "Ayıklayan Robot Kol",
+    sub: "Kamerayla gören, kendi kinematiğiyle uzanan, küpleri silindirlerden ayıran kol.",
+    media: [["media/kol_foto.jpg", "Gerçek kol: EEZYbotARM MK1 tipi 3B baskı gövde, SG90 servolar ve PCA9685"],
+            ["media/kiskac_model.jpg", "Kıskaç v5 modeli: tam açık, iç açıklık 79 mm, M tutma merkezi"],
+            ["media/kol_eklemleri.jpg", "Kalibrasyon için işaretlenmiş eklem noktaları ve servo kanalları"]],
+    lab: ["packet", "Sistemde akan veri: Pi'den STM32'ye komut, STM32'den servolara PWM"],
+    text: ["Görev: satranç tahtasında kolun erişebildiği karelerdeki küp ve silindirleri bul, sınıflandır ve ayrı kutulara koy. Hazır YOLO yok; görüntü işleme hattı homografi, bölütleme ve kontur dairesellik ölçüsü (4πA/P²) ile kendi yazdığım kod.",
+           "Kol paralel çubuklu olduğu için uç tabla duruşa göre eğiliyor. Bu yüzden ileri kinematiği modelden birebir Python'a taşıdım ve 0,5° ızgaralı bir IK tablosu kurdum. 2.501 açı çiftinin 787'sinde mekanizma kapanmıyor; tablo bu bölgeye 3°'den fazla yaklaşmıyor."],
+    steps: [["Pi 5 görüntüyü alır", "Homografi ile pikselden milimetreye geçer, nesneyi sınıflandırır."],
+            ["IK tablosu açıları bulur", "Hedef nokta kıskacın M tutma merkezi; geçersiz bölgeden pay bırakılır."],
+            ["UART ile komut", "M,taban,omuz,dirsek,kıskaç satırı 115200 baud ile gider."],
+            ["STM32 rampalar", "DMA'lı alım, sınır kontrolü, dört eklemin aynı anda smoothstep hareketi."],
+            ["DONE ile döngü kapanır", "Pi bir sonraki nesneye geçer."]],
+    specs: [["MCU", "STM32F407 @ 168 MHz, HAL"], ["Pi", "Raspberry Pi 5, Python, OpenCV, pyserial"], ["Bus", "UART 115200 8N1 · I²C 400 kHz · PWM 50 Hz"], ["Protokol", "P, M, H, S, X komutları; OK / DONE / ERR cevapları"]],
+    prog: [["done", "UART protokolü kartta doğrulandı (20/20 ping)"], ["done", "Gürültüye dayanıklı DMA alımı"], ["done", "IK tablosu ve kıskaç tutma noktası"], ["now", "Servo ↔ model açısı kalibrasyonu"], ["", "Kamera homografisi ve nesne tespiti"], ["", "Uçtan uca al-bırak"]],
+    tags: ["Python", "OpenCV", "C", "STM32 HAL", "Ters kinematik", "3B baskı"]
+  },
+  "oda-kesif": {
+    where: "ROS 2 Jazzy · Gazebo", status: ["wip", "Keşif döngüsü"], title: "Otonom Oda Keşfi",
+    sub: "Haritası olmayan bir odada robotun bilinmeyene doğru kendi kendine gitmesi.",
+    media: [["media/oda_harita.png", "SLAM ile çıkan doluluk haritası: altıgen oda ve 3×3 sütun", "pix"]],
+    lab: ["frontier", "Frontier keşfinin canlandırması: turuncu hücreler bilinen ile bilinmeyenin sınırı"],
+    text: ["Robot SLAM'in yayınladığı /map doluluk ızgarasını dinliyor. Bilinmeyen hücreye komşu boş hücreler sınır (frontier) sayılıyor. BFS ile kümelere ayrılıyor, küçük kümeler ve engele çok yakın olanlar (genişletme ile) eleniyor.",
+           "Robotun konumu TF'den (map → base_link) okunuyor, en yakın küme hedef seçiliyor ve Nav2'ye nav2_simple_commander ile gönderiliyor. Sınır hesabı saf NumPy olduğu için ROS'suz birim testleri var."],
+    steps: [["/map aboneliği", "SLAM'den doluluk ızgarası gelir."], ["Sınır hücreleri", "Boş ve bilinmeyene komşu hücreler, BFS ile kümeler."], ["Eleme", "Boyut ve engel mesafesi filtresi."], ["Hedef seçimi", "TF ile robot konumu, en yakın küme."], ["Nav2", "Hedefe sür, varınca tekrarla."]],
+    specs: [["Ortam", "ROS 2 Jazzy, Gazebo, WSL Ubuntu 24.04"], ["Paketler", "rclpy, nav_msgs, tf2_ros, Nav2"], ["Test", "pytest ile sınır tespiti birim testleri"]],
+    prog: [["done", "Sınır tespiti ve birim testleri"], ["done", "En iyi sınırı seç, Nav2 ile git"], ["now", "Sınır kalmayana kadar döngüde keşif"], ["", "Kamerayla kırmızı hedefi bul, haritaya kaydet"], ["", "İkinci turda doğrudan hedefe git"]],
+    tags: ["ROS 2", "Nav2", "SLAM", "Gazebo", "NumPy", "pytest"]
+  },
+  "valiz": {
+    where: "Kişisel proje", status: ["wip", "Geliştiriliyor"], title: "Kişi Takip Eden Valiz",
+    sub: "Sahibini kalabalıkta kaybetmeden peşinden gelen valiz.",
+    media: [["media/valiz_test.webp", "Takip algoritmasını denemek için çekilen test kaydı"]],
+    lab: ["kalman", "Yeşil: YOLO ölçümü · Turuncu: Kalman tahmini · Kişi görünmediğinde tahmin devam ediyor"],
+    text: ["Kamera görüntüsünde kişiler YOLO ile bulunuyor. Sahibi ilk karede kilitleniyor ve sonraki karelerde kutular IoU ile eşleştiriliyor.",
+           "Biri önünden geçtiğinde ya da tespit bir iki kare kaçtığında Kalman filtresi kutunun nereye gideceğini tahmin ediyor. Valiz bu sayede sahibini başka birine karıştırmadan takibe devam ediyor."],
+    steps: [["Tespit", "YOLO her karede kişi kutularını verir."], ["Eşleme", "Önceki kutuyla IoU ve kapı eşiği."], ["Tahmin", "Sabit hızlı Kalman modeli kayıpları doldurur."], ["Sürüş", "Kutu merkezi ve boyutundan yön ve mesafe."]],
+    specs: [["Algı", "YOLO + Kalman + IoU"], ["Donanım", "Raspberry Pi, kamera, diferansiyel tahrik"]],
+    tags: ["Python", "OpenCV", "YOLO", "Kalman", "Raspberry Pi"]
+  },
+  "valiz2": {
+    where: "Yeniden yazım", status: ["wip", "ROS aşaması"], title: "Valiz 2",
+    sub: "Valiz projesini her satırını anlayarak, adım adım baştan yazmak.",
+    media: [],
+    lab: ["kalman", "Kalman kutusu: ölçüm kaybolunca tahmin sürüyor, geri gelince yeniden kilitleniyor"],
+    text: ["İlk sürümde çalışan ama tam anlamadığım parçaları tek tek yeniden yazdım: kamera kaynağı, kişi tespiti, Kalman kutusu, eşleme kapısı ve ölçüm araçları.",
+           "Gerçek kayıtlar üzerinde eski IoU eşlemesiyle yenisini karşılaştırdım. Şimdi modüller ROS 2 düğümlerine bölünüyor: video yayıncısı, tespit düğümü ve takip düğümü konu üzerinden konuşuyor."],
+    steps: [["Kamera ve kayıt", "Canlı kamera ya da video dosyası aynı arayüzden."], ["Tespit", "Kişi kutuları."], ["Kalman kutusu", "Kör etme testiyle doğrulandı."], ["ROS 2 düğümleri", "video_yayinci → tespit → takip."]],
+    specs: [["Paket", "valiz_ros (rclpy)"], ["Yöntem", "Her adım ayrı dosya, ayrı test"]],
+    prog: [["done", "Kamera, tespit, Kalman, eşleme"], ["done", "Gerçek videoda ölçüm"], ["now", "ROS 2 düğümlerine bölme"], ["", "Motor sürücü düğümü"]],
+    tags: ["ROS 2", "Python", "Kalman", "IoU"]
+  },
+  "robot-kol-2": {
+    where: "Yeniden yazım", status: ["wip", "Komut katmanı"], title: "Robot Kol 2",
+    sub: "Bitirme kolunun firmware'ini temiz katmanlarla sıfırdan yazmak.",
+    media: [["media/kol_eklemleri.jpg", "Ölçüm noktaları: hangi servo hangi çubuğu oynatıyor"]],
+    lab: ["packet", "UART baytları DMA ile dairesel tampona düşer, ana döngü satırı ayrıştırır"],
+    text: ["İlk sürümdeki UART'ın gürültüden sonra kilitlenmesi beni alım katmanını baştan düşünmeye itti. Yeni sürümde DMA dairesel tampona yazıyor, ana döngü NDTR'den konumu okuyor, hata geri çağrısı yalnızca işaret koyuyor.",
+           "Sırada komut ayrıştırıcı ve eşzamanlı rampa katmanı var."],
+    steps: [["Saat ve çevre birimleri", "HSE 8 MHz → 168 MHz, USART2, I2C1."], ["UART DMA alımı", "Dairesel tampon, NDTR ile okuma."], ["Komut katmanı", "Satır ayrıştırma ve hata kodları."], ["Hareket katmanı", "Sınır kontrolü ve smoothstep rampa."]],
+    specs: [["MCU", "STM32F407G-DISC1"], ["IDE", "STM32CubeIDE, HAL"]],
+    prog: [["done", "Adım 1–2: kurulum ve PCA9685"], ["done", "UART DMA alımı"], ["now", "Komutlar"], ["", "Rampa ve sınırlar"]],
+    tags: ["C", "STM32 HAL", "DMA", "UART", "I²C"]
+  },
+  "irs": {
+    where: "RoboMaster · IRS", status: ["ok", "Çalışıyor"], title: "Işık Çubuğu ve Zırh Tespiti",
+    sub: "Rakip robotun zırh plakasını iki ışık çubuğundan bulmak, hem de saf C ile.",
+    media: [["media/zirh_sonuc.jpg", "Zırh tespiti: iki ışık çubuğu eşleşip plaka kutusu oluşuyor", "wide"],
+            ["media/isik_cubugu.jpg", "İlk aşama: tek ışık çubuğunun bulunması", "wide"]],
+    lab: null,
+    text: ["Colab'da Python ve OpenCV ile yazılan prototipi Code::Blocks'ta hiçbir görüntü kütüphanesi kullanmadan C'ye taşıdım. Görüntü okuma dışında her şey kendi kodum.",
+           "Hat: renk eşikleme ve çift maske, morfolojik işlemler, bağlı bileşen etiketleme, çubuk geometrisi süzgeci, sonra açı, boy ve hizaya göre çubuk çiftlerini eşleyip zırh kutusunu çizmek."],
+    steps: [["Eşikleme", "Parlaklık ve renk için iki maske."], ["Bileşenler", "Bağlı bileşen etiketleme."], ["Çubuk süzgeci", "En-boy oranı ve eğim."], ["Eşleme", "Benzer boy ve açıdaki iki çubuk = zırh."]],
+    specs: [["Kod", "irs_vision.c / irs_vision.h"], ["Ortam", "C99, Code::Blocks"]],
+    tags: ["C", "Görüntü işleme", "Python → C", "RoboMaster"]
+  },
+  "p14": {
+    where: "Grup projesi · COM-2", status: ["wip", "Decoder"], title: "P14 DCT Görüntü Sıkıştırma",
+    sub: "JPEG'in kalbindeki fikri MATLAB'da adım adım kurmak.",
+    media: [],
+    lab: ["dct", "8×8 bloğun DCT katsayıları zigzag sırasıyla okunuyor; nicemlemede sıfırlananlar gri"],
+    text: ["Görüntü 8×8 bloklara bölünüyor, her bloğa iki boyutlu DCT uygulanıyor. Enerji sol üstteki düşük frekanslarda toplandığı için nicemleme yüksek frekansları büyük ölçüde sıfırlıyor.",
+           "Zigzag tarama sıfırları sona topluyor; böylece run-length ve entropi kodlama çok daha az bit harcıyor. Encoder tamamlandı, şimdi decoder ile tam döngü ve PSNR ölçümü yapılıyor."],
+    steps: [["8×8 bloklar", "Seviye kaydırma (−128)."], ["2B DCT", "Uzaydan frekansa."], ["Nicemleme", "Kalite çarpanlı tablo."], ["Zigzag + RLE", "Sıfırlar sona, EOB."], ["Entropi kodlama", "Huffman benzeri."]],
+    specs: [["Araç", "MATLAB R2025b"], ["Ölçüt", "Sıkıştırma oranı, PSNR"]],
+    tags: ["MATLAB", "DCT", "Sinyal işleme"]
+  },
+  "souls-hug": {
+    where: "Oyun · hobi", status: ["plan", "Tasarım"], title: "Souls Hug",
+    sub: "Zor oyunların parodisi: kılıç yerine kucak.",
+    media: [], lab: null,
+    text: ["Zorlu aksiyon oyunlarının bilinen kalıplarını tersine çeviren bir parodi: devasa bir düşmanı yenmek için zamanlamayla sarılman gerekiyor.",
+           "Tasarım belgesi hazır. Oyun Unreal Engine 5'te, mekanikleri C++ ile yazılacak."],
+    steps: [["Tasarım belgesi", "Mekanik ve bölüm fikirleri."], ["UE5 kurulumu", "C++ proje iskeleti."], ["Prototip", "Sarılma zamanlaması ve dayanıklılık."]],
+    specs: [["Motor", "Unreal Engine 5"], ["Dil", "C++"]],
+    tags: ["UE5", "C++", "Oyun tasarımı"]
+  },
+  "ros-sim": {
+    where: "ROS 2 · Gazebo", status: ["ok", "Tamamlandı"], title: "ROS 2 Simülasyon Çalışmaları",
+    sub: "ROS 2'yi öğrenirken kurduğum paketler.",
+    media: [], lab: null,
+    text: ["URDF ile insansı robot tanımı ve Gazebo'da simülasyonu, lidar sensör simülasyonu, gerçek bir IMU'yu seri porttan ROS konusuna aktaran köprü düğümü.",
+           "Ders ödevinde turtlesim için ters yönde ve karşılıklı hareket eden denetleyiciler (geometry_msgs/Twist) yazdım."],
+    steps: [["turtlesim", "İlk düğüm, yayıncı ve abone."], ["URDF + RViz", "Robot modeli."], ["Gazebo", "humanoid_gazebo, lidar_sim."], ["Donanım köprüsü", "imu_serial."]],
+    specs: [["Ortam", "ROS 2 Humble / Jazzy, WSL"]],
+    tags: ["ROS 2", "URDF", "Gazebo", "RViz", "rclpy"]
+  },
+  "pid": {
+    where: "Kontrol · Arduino", status: ["ok", "Çalışıyor"], title: "PID ile Servo Dengeleme",
+    sub: "Eğimi ölç, süz, düzelt.",
+    media: [], lab: ["pid", "Dışarıdan itilen açının PID ile sıfıra geri çekilmesi"],
+    text: ["MPU6050'den gelen açı tamamlayıcı filtreyle (α = 0,90) yumuşatılıyor. PID çıktısı PCA9685 üzerinden servoya 1–2 ms darbe olarak gidiyor.",
+           "Katsayılar elle ayarlandı: Kp = 1,2, Ki = 0, Kd = 0,05."],
+    steps: [["Ölçüm", "MPU6050, I²C 0x68."], ["Filtre", "Tamamlayıcı filtre."], ["PID", "Hata, türev, integral."], ["Çıkış", "PCA9685, 50 Hz."]],
+    specs: [["Donanım", "Arduino, MPU6050, PCA9685, servo"]],
+    tags: ["Arduino", "PID", "MPU6050", "I²C"]
+  },
+  "yolo-kol": {
+    where: "YOLOv8 · Arduino", status: ["ok", "Prototip"], title: "Yapay Zekalı Kol Prototipi",
+    sub: "Bitirme kolundan önceki ilk deneme: hazır model yerine kendi eğittiğim YOLOv8.",
+    media: [], lab: null,
+    text: ["Telefonu IP kamera olarak kullanıp 123 görüntülük bir veri seti topladım, Roboflow'da etiketleyip YOLOv8 ile eğittim.",
+           "Python betiği tespit edilen nesneye göre Arduino'ya seri porttan komut gönderiyor, Arduino da kolu sürüyor. Bitirme projesinde YOLO'yu bırakıp kendi görüntü işleme hattımı yazmamın çıkış noktası bu deneme oldu."],
+    steps: [["Veri", "Telefon kamerasından 123 görüntü."], ["Eğitim", "Roboflow + YOLOv8."], ["Çıkarım", "Ultralytics, OpenCV."], ["Komut", "Seri port → Arduino."]],
+    specs: [["Model", "YOLOv8 (best.pt)"]],
+    tags: ["YOLOv8", "Python", "Arduino", "Roboflow"]
+  },
+  "esp-kutu": {
+    where: "ESP32-CAM · Firebase", status: ["ok", "Prototip"], title: "Akıllı Teslim Kutusu",
+    sub: "Kargo bırakıldığında haberin olsun.",
+    media: [], lab: null,
+    text: ["ESP32-CAM kutuya bir şey bırakıldığında fotoğraf çekiyor, görüntüyü base64 olarak Firebase Realtime Database'e yüklüyor.",
+           "Cihaz 10 saniyede bir heartbeat göndererek çevrim içi olduğunu bildiriyor."],
+    steps: [["Algılama", "Kutu olayı."], ["Fotoğraf", "esp_camera."], ["Yükleme", "HTTPS + base64."], ["Heartbeat", "10 s aralık."]],
+    specs: [["Donanım", "ESP32-CAM"], ["Bulut", "Firebase Realtime Database"]],
+    tags: ["ESP32", "C++", "Firebase", "IoT"]
+  },
+  "cnn": {
+    where: "PyTorch", status: ["ok", "Çalışıyor"], title: "İnsan Bölütleme CNN",
+    sub: "Hazır model kullanmadan, kendi küçük ağımla insan maskesi.",
+    media: [], lab: null,
+    text: ["Penn-Fudan yaya veri setini ve COCO'dan ek örnekleri kullanarak 256×256 girişli bir CNN'i sıfırdan eğittim.",
+           "Önce sınıflandırma, sonra piksel düzeyinde maske çıkaran modeli kameradan gelen görüntüde canlı çalıştırdım."],
+    steps: [["Veri", "Penn-Fudan + COCO."], ["Model", "Kendi CNN'im, PyTorch."], ["Eğitim", "20 epoch."], ["Canlı", "OpenCV ile kamera."]],
+    specs: [["Çıktı", "insan_cnn.pt, insan_maske_cnn.pt"]],
+    tags: ["PyTorch", "CNN", "Bölütleme", "OpenCV"]
+  },
+  "ne555": {
+    where: "Elektronik · Proteus", status: ["ok", "Tamamlandı"], title: "Su Seviyesi Tespiti",
+    sub: "Mikrodenetleyicisiz, tamamen analog.",
+    media: [], lab: null,
+    text: ["NE555 zamanlayıcı entegresiyle kurulan bir devre, su belirli bir seviyeye ulaştığında uyarı veriyor. Devre önce Proteus'ta benzetildi."],
+    steps: [["Algılayıcı", "Su ile kapanan elektrotlar."], ["NE555", "Tetikleme ve uyarı."], ["Benzetim", "Proteus."]],
+    specs: [["Araç", "Proteus"]],
+    tags: ["NE555", "Analog", "Proteus"]
+  }
+};
+const REPOS = {
+  "robot-kol": "Vision-Guided-Robot-Arm", "robot-kol-2": "Vision-Guided-Robot-Arm-v2", "valiz2": "Valiz2",
+  "oda-kesif": "ROS2-Room-Exploration-Robot", "irs": "IRS-Computer-Vision", "p14": "P14-DCT-Image-Compression"
+};
+const ORDER = ["robot-kol", "oda-kesif", "valiz", "valiz2", "robot-kol-2", "irs", "p14", "souls-hug", "ros-sim", "pid", "yolo-kol", "esp-kutu", "cnn", "ne555"];
+
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+let C = {};
+function colors() { C = { ink: css('--ink'), muted: css('--muted'), line: css('--line'), accent: css('--accent'), bg: css('--bg'), surface: css('--surface'), soft: css('--accent-soft'), meas: css('--meas') }; }
+colors();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', colors);
+new MutationObserver(colors).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+function fitCanvas(cv) {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2), r = cv.getBoundingClientRect();
+  cv.width = r.width * dpr; cv.height = r.height * dpr;
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { ctx, W: r.width, H: r.height };
+}
+
+/* =================== Filtre =================== */
+(function () {
+  const btns = document.querySelectorAll('.chip-btn');
+  const cards = document.querySelectorAll('#grid .card');
+  btns.forEach(b => b.addEventListener('click', () => {
+    btns.forEach(x => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+    const f = b.dataset.f;
+    cards.forEach((c, i) => {
+      const show = f === 'all' || c.dataset.cat.split(' ').includes(f);
+      c.hidden = !show; c.classList.remove('in');
+      if (show) { void c.offsetWidth; c.style.animationDelay = (i * 0.05) + 's'; c.classList.add('in'); }
+    });
+  }));
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (e.isIntersecting && e.boundingClientRect.top > 40) e.target.classList.add('in');
+      if (e.isIntersecting) io.unobserve(e.target);
+    }), { threshold: 0.15 });
+    document.querySelectorAll('.card, .mini').forEach(c => io.observe(c));
+  }
+})();
+
+/* =================== Panel animasyonları =================== */
+const LABS = {
+  packet(cv, cap) {
+    const nodes = ["Kamera", "Pi 5", "STM32", "PCA9685", "Servo"];
+    const msgs = ["640×480 kare", "M,90,120,80,0", "LED0 0x40", "1,5 ms"];
+    let t = 0, ret = -1;
+    return (dt, ctx, W, H) => {
+      t += dt;
+      const pad = 34, y = H * 0.48, step = (W - pad * 2) / (nodes.length - 1);
+      ctx.font = '500 11px "IBM Plex Mono", monospace'; ctx.textAlign = 'center';
+      ctx.strokeStyle = C.line; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(pad, y); ctx.lineTo(W - pad, y); ctx.stroke();
+      const seg = Math.floor(t / 1.1) % 4, f = (t % 1.1) / 1.1;
+      nodes.forEach((n, i) => {
+        const x = pad + i * step, act = i === seg || i === seg + 1;
+        ctx.fillStyle = C.surface; ctx.strokeStyle = act ? C.accent : C.line; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x - 26, y - 14, 52, 28, 6) : ctx.rect(x - 26, y - 14, 52, 28); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = C.ink; ctx.fillText(n, x, y + 4);
+      });
+      const x0 = pad + seg * step + 26, x1 = pad + (seg + 1) * step - 26;
+      const e = f < .5 ? 2 * f * f : 1 - Math.pow(-2 * f + 2, 2) / 2;
+      for (let k = 0; k < 4; k++) {
+        const px = x0 + (x1 - x0) * Math.max(0, Math.min(1, e - k * 0.06));
+        ctx.globalAlpha = 1 - k * 0.22; ctx.fillStyle = C.accent;
+        ctx.beginPath(); ctx.arc(px, y, 4 - k * 0.6, 0, 7); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = C.accent; ctx.fillText(msgs[seg], (x0 + x1) / 2, y - 30);
+      if (seg === 3 && f > 0.9) ret = 0;
+      if (ret >= 0) {
+        ret += dt; const r = Math.min(1, ret / 0.9);
+        const a = pad + 2 * step, b = pad + step;
+        ctx.fillStyle = C.meas; ctx.beginPath(); ctx.arc(a + (b - a) * r, y + 32, 3.5, 0, 7); ctx.fill();
+        ctx.fillText('DONE', a + (b - a) * r, y + 52);
+        if (r >= 1) ret = -1;
+      }
+      cap.innerHTML = '<span>Hat: <b>' + ['USB', 'UART', 'I²C', 'PWM'][seg] + '</b></span><span>' + msgs[seg] + '</span>';
+    };
+  },
+  frontier(cv, cap) {
+    const GW = 44, GH = 30;
+    let grid, known, robot, target, path;
+    function reset() {
+      grid = []; known = [];
+      for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) {
+        const cx = x - GW / 2 + .5, cy = (y - GH / 2 + .5) * 1.35;
+        const inside = Math.abs(cy) < 18 && Math.abs(cx) + Math.abs(cy) * 0.55 < 20;
+        let wall = !inside;
+        for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) if (Math.hypot(cx - i * 9, cy - j * 9.5) < 1.7) wall = true;
+        grid.push(wall ? 1 : 0); known.push(0);
+      }
+      robot = { x: GW * 0.5 - 12, y: GH * 0.5 + 6 }; target = null; path = [];
+    }
+    reset();
+    const idx = (x, y) => y * GW + x;
+    function sense() {
+      const R = 6;
+      for (let a = 0; a < 64; a++) {
+        const ang = a / 64 * Math.PI * 2;
+        for (let r = 0; r <= R; r += 0.5) {
+          const x = Math.round(robot.x + Math.cos(ang) * r), y = Math.round(robot.y + Math.sin(ang) * r);
+          if (x < 0 || y < 0 || x >= GW || y >= GH) break;
+          known[idx(x, y)] = 1; if (grid[idx(x, y)]) break;
+        }
+      }
+    }
+    function frontiers() {
+      const f = [];
+      for (let y = 1; y < GH - 1; y++) for (let x = 1; x < GW - 1; x++) {
+        const i = idx(x, y); if (!known[i] || grid[i]) continue;
+        if (!known[i - 1] || !known[i + 1] || !known[i - GW] || !known[i + GW]) f.push([x, y]);
+      }
+      return f;
+    }
+    let done = 0, explored = 0;
+    return (dt, ctx, W, H) => {
+      sense();
+      const F = frontiers();
+      if (!F.length) { done += dt; if (done > 1.6) { reset(); done = 0; } }
+      if ((!target || Math.hypot(target[0] - robot.x, target[1] - robot.y) < 0.6) && F.length) {
+        let best = null, bd = 1e9;
+        F.forEach(p => { const d = Math.hypot(p[0] - robot.x, p[1] - robot.y); if (d > 2.5 && d < bd) { bd = d; best = p; } });
+        target = best || F[0];
+      }
+      if (target && F.length) {
+        const dx = target[0] - robot.x, dy = target[1] - robot.y, d = Math.hypot(dx, dy), v = 7 * dt;
+        if (d > 0.01) { robot.x += dx / d * Math.min(v, d); robot.y += dy / d * Math.min(v, d); }
+        path.push([robot.x, robot.y]); if (path.length > 400) path.shift();
+      }
+      const s = Math.min(W / GW, H / GH), ox = (W - s * GW) / 2, oy = (H - s * GH) / 2;
+      const fset = new Set(F.map(p => p[0] + ',' + p[1]));
+      let k = 0;
+      for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) {
+        const i = idx(x, y);
+        if (!known[i]) continue; k++;
+        ctx.fillStyle = grid[i] ? C.ink : fset.has(x + ',' + y) ? C.accent : C.surface;
+        ctx.fillRect(ox + x * s, oy + y * s, s - 0.5, s - 0.5);
+      }
+      explored = k / (GW * GH);
+      ctx.strokeStyle = C.muted; ctx.lineWidth = 1; ctx.setLineDash([2, 3]); ctx.beginPath();
+      path.forEach((p, j) => { const X = ox + (p[0] + .5) * s, Y = oy + (p[1] + .5) * s; j ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); });
+      ctx.stroke(); ctx.setLineDash([]);
+      if (target) { ctx.strokeStyle = C.accent; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(ox + (target[0] + .5) * s, oy + (target[1] + .5) * s, s * 1.2, 0, 7); ctx.stroke(); }
+      ctx.fillStyle = C.meas; ctx.beginPath(); ctx.arc(ox + (robot.x + .5) * s, oy + (robot.y + .5) * s, s * 0.8, 0, 7); ctx.fill();
+      cap.innerHTML = '<span>Sınır hücresi: <b>' + F.length + '</b></span><span>' + (F.length ? 'Nav2 hedefe gidiyor' : 'Keşif bitti, harita tam') + '</span>';
+    };
+  },
+  kalman(cv, cap) {
+    let t = 0, est = null, vel = { x: 0, y: 0 };
+    return (dt, ctx, W, H) => {
+      t += dt;
+      const tx = W * (0.5 + 0.32 * Math.sin(t * 0.7)), ty = H * (0.52 + 0.12 * Math.sin(t * 1.3));
+      const bw = 54, bh = 120 * Math.min(1, H / 260);
+      const blind = (t % 6) > 3.6 && (t % 6) < 5.2;
+      const mx = tx + (Math.random() - .5) * 14, my = ty + (Math.random() - .5) * 10;
+      if (!est) est = { x: mx, y: my };
+      const px = est.x + vel.x * dt, py = est.y + vel.y * dt;
+      if (!blind) {
+        const a = 0.35, b = 0.08 / Math.max(dt, 1e-3);
+        const rx = mx - px, ry = my - py;
+        est = { x: px + a * rx, y: py + a * ry };
+        vel = { x: vel.x + b * rx * dt * 0.5, y: vel.y + b * ry * dt * 0.5 };
+      } else est = { x: px, y: py };
+      // zemin ızgarası
+      ctx.strokeStyle = C.line; ctx.lineWidth = 1;
+      for (let x = 0; x < W; x += 24) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+      // kişi silueti
+      ctx.fillStyle = C.muted; ctx.globalAlpha = blind ? 0.15 : 0.5;
+      ctx.beginPath(); ctx.arc(tx, ty - bh * 0.32, 11, 0, 7); ctx.fill();
+      ctx.fillRect(tx - 15, ty - bh * 0.22, 30, bh * 0.6); ctx.globalAlpha = 1;
+      if (!blind) { ctx.strokeStyle = C.meas; ctx.lineWidth = 1.5; ctx.strokeRect(mx - bw / 2, my - bh / 2, bw, bh); }
+      ctx.strokeStyle = C.accent; ctx.lineWidth = 3.5; ctx.strokeRect(est.x - bw / 2 - 3, est.y - bh / 2 - 3, bw + 6, bh + 6);
+      ctx.font = '500 11px "IBM Plex Mono", monospace'; ctx.fillStyle = C.accent; ctx.textAlign = 'left';
+      ctx.fillText('sahip #1', est.x - bw / 2 - 3, est.y - bh / 2 - 9);
+      cap.innerHTML = blind ? '<span><b>Ölçüm yok</b>, kişi kapandı</span><span>Kalman tahmin ediyor</span>' : '<span>YOLO ölçümü <b>var</b></span><span>Tahmin ölçümle düzeltiliyor</span>';
+    };
+  },
+  dct(cv, cap) {
+    const Z = []; // zigzag sırası
+    for (let s = 0; s < 15; s++) for (let i = 0; i <= s; i++) { const r = s % 2 ? i : s - i, c = s - r; if (r < 8 && c < 8) Z.push([r, c]); }
+    const val = [];
+    for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+      const m = Math.round(420 * Math.exp(-(r + c) / 1.6) * (0.6 + Math.random() * 0.8)) * (Math.random() < 0.5 ? 1 : -1);
+      val.push(r + c > 5 ? 0 : m);
+    }
+    let t = 0;
+    return (dt, ctx, W, H) => {
+      t += dt;
+      const n = Math.min(64, Math.floor(t * 9)), last = (() => { let k = 0; Z.forEach(([r, c], i) => { if (val[r * 8 + c]) k = i; }); return k; })();
+      if (t > 64 / 9 + 1.5) t = 0;
+      const s = Math.min((H - 48) / 8, (W * 0.5) / 8), ox = 16, oy = 12;
+      ctx.font = '500 9px "IBM Plex Mono", monospace'; ctx.textAlign = 'center';
+      for (let r = 0; r < 8; r++) for (let c = 0; c < 8; c++) {
+        const v = val[r * 8 + c], a = Math.min(1, Math.abs(v) / 250);
+        ctx.fillStyle = v ? C.accent : C.line; ctx.globalAlpha = v ? 0.2 + a * 0.8 : 0.6;
+        ctx.fillRect(ox + c * s, oy + r * s, s - 2, s - 2); ctx.globalAlpha = 1;
+        if (s > 18 && v) { ctx.fillStyle = C.ink; ctx.fillText(v, ox + c * s + s / 2 - 1, oy + r * s + s / 2 + 3); }
+      }
+      ctx.strokeStyle = C.ink; ctx.lineWidth = 1.5; ctx.beginPath();
+      for (let i = 0; i < n; i++) { const [r, c] = Z[i], X = ox + c * s + s / 2 - 1, Y = oy + r * s + s / 2 - 1; i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); }
+      ctx.stroke();
+      if (n > 0 && n <= 64) { const [r, c] = Z[n - 1]; ctx.strokeStyle = C.accent; ctx.lineWidth = 2.5; ctx.strokeRect(ox + c * s - 1, oy + r * s - 1, s, s); }
+      // sağda bit akışı
+      const lx = ox + 8 * s + 24, lw = W - lx - 12, cw = 8;
+      ctx.textAlign = 'left'; ctx.fillStyle = C.muted; ctx.fillText('zigzag akışı', lx, oy + 8);
+      let x = lx, y = oy + 26;
+      for (let i = 0; i < Math.min(n, last + 1); i++) {
+        const [r, c] = Z[i], v = val[r * 8 + c], str = String(v);
+        const w = str.length * 6 + cw;
+        if (x + w > lx + lw) { x = lx; y += 16; }
+        ctx.fillStyle = v ? C.ink : C.muted; ctx.fillText(str, x, y); x += w;
+      }
+      if (n > last) { if (x + 30 > lx + lw) { x = lx; y += 16; } ctx.fillStyle = C.accent; ctx.fillText('EOB', x, y); }
+      cap.innerHTML = '<span>Okunan katsayı: <b>' + n + '/64</b></span><span>Sıfır olmayan: <b>' + (last + 1) + '</b>, gerisi EOB</span>';
+    };
+  },
+  pid(cv, cap) {
+    let th = 0, v = 0, I = 0, prevE = 0, t = 0, hist = [];
+    const Kp = 1.2, Ki = 0.0, Kd = 0.05;
+    return (dt, ctx, W, H) => {
+      const sub = 4, h = dt / sub;
+      for (let k = 0; k < sub; k++) {
+        t += h;
+        if (t % 3 < h) v += (Math.random() < .5 ? -1 : 1) * (90 + Math.random() * 60);
+        const e = 0 - th; I += e * h; const D = (e - prevE) / h; prevE = e;
+        const u = Kp * e + Ki * I + Kd * D;
+        v += (u * 40 - v * 2.2) * h; th += v * h;
+      }
+      hist.push(th); if (hist.length > 260) hist.shift();
+      const pw = W * 0.68, my = H / 2, sc = H / 90;
+      ctx.strokeStyle = C.line; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(12, my); ctx.lineTo(pw, my); ctx.stroke();
+      ctx.font = '500 10px "IBM Plex Mono", monospace'; ctx.fillStyle = C.muted; ctx.textAlign = 'left';
+      ctx.fillText('hedef 0°', 14, my - 6);
+      ctx.strokeStyle = C.accent; ctx.lineWidth = 2; ctx.beginPath();
+      hist.forEach((a, i) => { const X = 12 + (pw - 12) * i / 260, Y = my - Math.max(-40, Math.min(40, a)) * sc; i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); });
+      ctx.stroke();
+      const cx = pw + (W - pw) / 2, cy = H * 0.6, L = Math.min(70, (W - pw) * 0.42);
+      ctx.save(); ctx.translate(cx, cy); ctx.rotate(-th * Math.PI / 180);
+      ctx.fillStyle = C.ink; ctx.fillRect(-L, -4, L * 2, 8); ctx.restore();
+      ctx.fillStyle = C.accent; ctx.beginPath(); ctx.arc(cx, cy, 7, 0, 7); ctx.fill();
+      ctx.fillStyle = C.muted; ctx.fillRect(cx - 14, cy + 8, 28, 26);
+      cap.innerHTML = '<span>Açı: <b>' + th.toFixed(1) + '°</b></span><span>Kp 1,2 · Ki 0 · Kd 0,05</span>';
+    };
+  }
+};
+
+/* =================== Panel =================== */
+(function () {
+  const panel = document.getElementById('panel'), scrim = document.getElementById('scrim'), body = document.getElementById('p-body');
+  const crumb = document.getElementById('p-crumb');
+  let raf = 0, current = null, lastFocus = null;
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+
+  function render(id) {
+    const d = P[id], i = ORDER.indexOf(id);
+    const prev = ORDER[(i - 1 + ORDER.length) % ORDER.length], next = ORDER[(i + 1) % ORDER.length];
+    let h = '<div class="reveal" style="display:flex;flex-direction:column;gap:22px">';
+    h += '<header><div class="card-top"><span class="where">' + esc(d.where) + '</span><span class="status ' + d.status[0] + '">' + esc(d.status[1]) + '</span></div>' +
+         '<h2 class="p-title" id="p-title">' + esc(d.title) + '</h2><p class="p-sub">' + esc(d.sub) + '</p>' +
+         (REPOS[id] ? '<a class="btn primary" style="margin-top:14px" href="https://github.com/14Doruk14/' + REPOS[id] + '" target="_blank" rel="noopener">GitHub\'da kodu gör ↗</a>' : '') + '</header>';
+    if (d.media.length) {
+      h += '<div class="media"><div class="media-track" id="m-track">' + d.media.map(m =>
+        '<figure><img class="' + (m[2] || '') + '" src="' + m[0] + '" alt="' + esc(m[1]) + '"><figcaption>' + esc(m[1]) + '</figcaption></figure>').join('') + '</div>';
+      if (d.media.length > 1) h += '<div class="media-nav"><span id="m-count">1 / ' + d.media.length + '</span><span class="btns"><button id="m-prev" aria-label="Önceki görsel">←</button><button id="m-next" aria-label="Sonraki görsel">→</button></span></div>';
+      h += '</div>';
+    }
+    if (d.lab) h += '<div><h3 class="p-h">Canlı şema</h3><div class="lab"><canvas id="lab" aria-label="' + esc(d.lab[1]) + '"></canvas><div class="lab-cap" id="lab-cap"></div></div><figcaption>' + esc(d.lab[1]) + '</figcaption></div>';
+    h += '<div class="p-text"><h3 class="p-h">Ne yapıyor</h3>' + d.text.map(p => '<p>' + esc(p) + '</p>').join('') + '</div>';
+    h += '<div><h3 class="p-h">Nasıl çalışıyor</h3><ol class="p-steps">' + d.steps.map(s => '<li><b>' + esc(s[0]) + '</b><br><span>' + esc(s[1]) + '</span></li>').join('') + '</ol></div>';
+    if (d.prog) h += '<div><h3 class="p-h">İlerleme</h3><div class="p-prog">' + d.prog.map(s => '<div class="step ' + s[0] + '"><i></i><span>' + esc(s[1]) + '</span></div>').join('') + '</div></div>';
+    h += '<dl class="p-specs">' + d.specs.map(s => '<dt>' + esc(s[0]) + '</dt><dd>' + esc(s[1]) + '</dd>').join('') + '</dl>';
+    h += '<div class="tags">' + d.tags.map(t => '<span class="tag">' + esc(t) + '</span>').join('') + '</div>';
+    h += '<div class="p-foot"><button class="btn" data-go="' + prev + '">← ' + esc(P[prev].title) + '</button><button class="btn" data-go="' + next + '">' + esc(P[next].title) + ' →</button></div>';
+    h += '</div>';
+    body.innerHTML = h; body.scrollTop = 0;
+    crumb.textContent = (i + 1) + ' / ' + ORDER.length + ' · ' + d.where;
+
+    const track = document.getElementById('m-track');
+    if (track && d.media.length > 1) {
+      const cnt = document.getElementById('m-count');
+      const go = dir => { const w = track.clientWidth + 10; track.scrollTo({ left: track.scrollLeft + dir * w, behavior: reduce ? 'auto' : 'smooth' }); };
+      document.getElementById('m-prev').onclick = () => go(-1);
+      document.getElementById('m-next').onclick = () => go(1);
+      track.addEventListener('scroll', () => { cnt.textContent = (Math.round(track.scrollLeft / (track.clientWidth + 10)) + 1) + ' / ' + d.media.length; });
+    }
+    body.querySelectorAll('[data-go]').forEach(b => b.onclick = () => open(b.dataset.go, null, true));
+    startLab(d);
+  }
+
+  function startLab(d) {
+    cancelAnimationFrame(raf);
+    const cv = document.getElementById('lab'); if (!cv || !d.lab) return;
+    const cap = document.getElementById('lab-cap');
+    const draw = LABS[d.lab[0]](cv, cap);
+    let fit = fitCanvas(cv), prev = performance.now();
+    const ro = new ResizeObserver(() => { fit = fitCanvas(cv); }); ro.observe(cv);
+    const loop = now => {
+      if (!cv.isConnected) { ro.disconnect(); return; }
+      const dt = Math.min(0.05, (now - prev) / 1000); prev = now;
+      fit.ctx.clearRect(0, 0, fit.W, fit.H);
+      draw(reduce ? 0.016 : dt, fit.ctx, fit.W, fit.H);
+      if (!reduce) raf = requestAnimationFrame(loop);
+    };
+    raf = requestAnimationFrame(loop);
+  }
+
+  function show() {
+    panel.hidden = false; scrim.hidden = false;
+    void panel.offsetWidth;
+    panel.classList.add('on'); scrim.classList.add('on');
+    document.body.classList.add('lock');
+  }
+
+  function open(id, fromEl, swap) {
+    if (!P[id]) return;
+    if (fromEl) lastFocus = fromEl;
+    const already = !panel.hidden;
+    current = id;
+    if (location.hash !== '#' + id) history.replaceState(null, '', '#' + id);
+    const doIt = () => { render(id); if (!already) show(); };
+    if (!already && fromEl && document.startViewTransition && !reduce) {
+      fromEl.style.viewTransitionName = 'proje';
+      panel.style.viewTransitionName = '';
+      panel.classList.add('on');
+      const vt = document.startViewTransition(() => {
+        fromEl.style.viewTransitionName = '';
+        panel.style.viewTransitionName = 'proje';
+        panel.style.transition = 'none';
+        doIt();
+      });
+      vt.finished.finally(() => { panel.style.viewTransitionName = ''; panel.style.transition = ''; });
+    } else doIt();
+    setTimeout(() => document.getElementById('p-close').focus({ preventScroll: true }), already ? 0 : 450);
+  }
+
+  function close() {
+    if (panel.hidden) return;
+    cancelAnimationFrame(raf);
+    panel.classList.remove('on'); scrim.classList.remove('on');
+    document.body.classList.remove('lock');
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+    setTimeout(() => { if (!panel.classList.contains('on')) { panel.hidden = true; scrim.hidden = true; body.innerHTML = ''; } }, reduce ? 0 : 500);
+    current = null;
+    if (lastFocus) lastFocus.focus({ preventScroll: true });
+  }
+
+  document.querySelectorAll('[data-id]').forEach(el => {
+    el.addEventListener('click', () => open(el.dataset.id, el));
+    el.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && el.tagName !== 'BUTTON') { e.preventDefault(); open(el.dataset.id, el); } });
+  });
+  document.getElementById('p-close').onclick = close;
+  scrim.onclick = close;
+  addEventListener('keydown', e => {
+    if (panel.hidden) return;
+    if (e.key === 'Escape') close();
+    if ((e.key === 'ArrowRight' || e.key === 'ArrowLeft') && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) {
+      const track = document.getElementById('m-track');
+      if (track && document.activeElement && track.parentElement.contains(document.activeElement)) {
+        document.getElementById(e.key === 'ArrowRight' ? 'm-next' : 'm-prev')?.click(); return;
+      }
+      const i = ORDER.indexOf(current);
+      open(ORDER[(i + (e.key === 'ArrowRight' ? 1 : -1) + ORDER.length) % ORDER.length], null, true);
+    }
+    if (e.key === 'Tab') {
+      const f = panel.querySelectorAll('button, [href], [tabindex]:not([tabindex="-1"])');
+      if (!f.length) return;
+      const a = f[0], z = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); }
+      else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+    }
+  });
+  const fromHash = () => { const h = location.hash.slice(1); if (P[h]) open(h, document.querySelector('[data-id="' + h + '"]')); else if (!panel.hidden) close(); };
+  addEventListener('hashchange', fromHash);
+  fromHash();
+})();
+
+/* =================== Telefonu kopyala =================== */
+(function () {
+  const b = document.getElementById('copy-phone'), num = document.getElementById('phone');
+  b.addEventListener('click', () => {
+    const ok = () => { b.textContent = 'Kopyalandı'; b.classList.add('done'); setTimeout(() => { b.textContent = 'Kopyala'; b.classList.remove('done'); }, 1800); };
+    const sel = () => { const r = document.createRange(); r.selectNodeContents(num); const s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = 'Seçildi, kopyala'; };
+    try { navigator.clipboard.writeText('05394559109').then(ok, sel); } catch (e) { sel(); }
+  });
+})();
+
+/* =================== Hero: 2 eklemli kol =================== */
+(function () {
+  const cv = document.getElementById('arm');
+  const ctx = cv.getContext('2d');
+  let W = 0, H = 0;
+  const MM = 150;
+  function size() { const f = fitCanvas(cv); W = f.W; H = f.H; }
+  size(); addEventListener('resize', size);
+
+  let mouse = null, lastMove = 0;
+  function setMouse(e) { const r = cv.getBoundingClientRect(); mouse = { x: e.clientX - r.left, y: e.clientY - r.top }; lastMove = performance.now(); }
+  cv.addEventListener('pointermove', setMouse);
+  cv.addEventListener('pointerdown', setMouse);
+  cv.addEventListener('pointerleave', () => { mouse = null; });
+
+  const way = [
+    { x: 0.30, y: 0.86, g: 0 }, { x: 0.30, y: 0.86, g: 1 }, { x: 0.45, y: 0.45, g: 1 },
+    { x: 0.72, y: 0.86, g: 1 }, { x: 0.72, y: 0.86, g: 0 }, { x: 0.58, y: 0.40, g: 0 }
+  ];
+  let wi = 0, wt = 0;
+  const cube = { x: 0.30, held: false };
+  const tgt = { x: W * 0.5, y: H * 0.5 }, cur = { x: W * 0.5, y: H * 0.5 };
+  let grip = 0, gripCur = 0;
+
+  function ik(bx, by, x, y, L1, L2) {
+    let dx = x - bx, dy = by - y, d = Math.hypot(dx, dy);
+    const max = L1 + L2 - 0.5, min = Math.abs(L1 - L2) + 4;
+    if (d > max) { dx *= max / d; dy *= max / d; d = max; }
+    if (d < min) { const k = min / (d || 1); dx *= k; dy *= k; d = min; }
+    const c2 = (d * d - L1 * L1 - L2 * L2) / (2 * L1 * L2);
+    const q2 = -Math.acos(Math.max(-1, Math.min(1, c2)));
+    const q1 = Math.atan2(dy, dx) - Math.atan2(L2 * Math.sin(q2), L1 + L2 * Math.cos(q2));
+    return { q1, q2 };
+  }
+
+  let prev = performance.now();
+  function frame(now) {
+    const dt = Math.min(0.05, (now - prev) / 1000); prev = now;
+    if (!document.body.classList.contains('lock')) draw(dt, now);
+    requestAnimationFrame(frame);
+  }
+  function draw(dt, now) {
+    const bx = W * 0.5, by = H - 28;
+    const L1 = Math.min(H * 0.46, W * 0.3), L2 = L1 * 0.85;
+    const scale = MM / (L1 + L2);
+
+    if (mouse && now - lastMove < 2500) {
+      tgt.x = mouse.x; tgt.y = mouse.y; grip = 0;
+      if (cube.held) { cube.held = false; cube.x = Math.max(0.15, Math.min(0.85, cur.x / W)); }
+    } else {
+      const w = way[wi];
+      tgt.x = w.x * W; tgt.y = w.y * H - (w.y > 0.8 ? 22 : 0);
+      grip = w.g; wt += dt;
+      if (Math.hypot(cur.x - tgt.x, cur.y - tgt.y) < 3 && wt > 0.6) {
+        if (w.g === 1 && !cube.held && Math.abs(cube.x * W - cur.x) < 30) cube.held = true;
+        if (w.g === 0 && cube.held) { cube.held = false; cube.x = cur.x / W; }
+        wi = (wi + 1) % way.length; wt = 0;
+        if (wi === 0) { way[0].x = way[1].x = cube.x; const other = cube.x < 0.5 ? 0.72 : 0.30; way[3].x = way[4].x = other; }
+      }
+    }
+    const k = reduce ? 1 : 1 - Math.pow(0.0015, dt);
+    cur.x += (tgt.x - cur.x) * k; cur.y += (tgt.y - cur.y) * k;
+    gripCur += (grip - gripCur) * Math.min(1, dt * 8);
+
+    const { q1, q2 } = ik(bx, by, cur.x, cur.y, L1, L2);
+    const ex = bx + L1 * Math.cos(q1), ey = by - L1 * Math.sin(q1);
+    const hx = ex + L2 * Math.cos(q1 + q2), hy = ey - L2 * Math.sin(q1 + q2);
+
+    ctx.clearRect(0, 0, W, H);
+    ctx.setLineDash([3, 6]); ctx.strokeStyle = C.line; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(bx, by, L1 + L2, Math.PI, 0); ctx.stroke(); ctx.setLineDash([]);
+    ctx.strokeStyle = C.muted; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(12, by + 8); ctx.lineTo(W - 12, by + 8); ctx.stroke();
+    for (let x = 20; x < W - 12; x += 14) { ctx.beginPath(); ctx.moveTo(x, by + 8); ctx.lineTo(x - 6, by + 14); ctx.stroke(); }
+
+    const cs = 22, cxp = cube.held ? hx : cube.x * W, cyp = cube.held ? hy + 14 : by + 8 - cs / 2;
+    ctx.fillStyle = C.soft; ctx.strokeStyle = C.accent; ctx.lineWidth = 1.5;
+    ctx.fillRect(cxp - cs / 2, cyp - cs / 2, cs, cs); ctx.strokeRect(cxp - cs / 2, cyp - cs / 2, cs, cs);
+
+    ctx.strokeStyle = C.accent; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(tgt.x, tgt.y, 7, 0, Math.PI * 2);
+    ctx.moveTo(tgt.x - 12, tgt.y); ctx.lineTo(tgt.x + 12, tgt.y);
+    ctx.moveTo(tgt.x, tgt.y - 12); ctx.lineTo(tgt.x, tgt.y + 12); ctx.stroke();
+
+    ctx.globalAlpha = 0.6; ctx.beginPath(); ctx.arc(bx, by, 26, -q1, 0, q1 < 0); ctx.stroke(); ctx.globalAlpha = 1;
+
+    ctx.lineCap = 'round'; ctx.strokeStyle = C.ink;
+    ctx.lineWidth = 14; ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(ex, ey); ctx.stroke();
+    ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(hx, hy); ctx.stroke();
+    const open = 4 + (1 - gripCur) * 8;
+    ctx.lineWidth = 3; ctx.beginPath();
+    ctx.moveTo(hx - open, hy); ctx.lineTo(hx - open, hy + 16);
+    ctx.moveTo(hx + open, hy); ctx.lineTo(hx + open, hy + 16);
+    ctx.moveTo(hx - open, hy); ctx.lineTo(hx + open, hy); ctx.stroke();
+    [[bx, by, 11], [ex, ey, 8], [hx, hy, 5]].forEach(([x, y, r]) => {
+      ctx.fillStyle = C.bg; ctx.strokeStyle = C.accent; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    });
+    ctx.fillStyle = C.ink; ctx.fillRect(bx - 26, by + 2, 52, 6);
+
+    t1.textContent = (q1 * 180 / Math.PI).toFixed(1) + '°';
+    t2.textContent = (q2 * 180 / Math.PI).toFixed(1) + '°';
+    px.textContent = Math.round((hx - bx) * scale);
+    py.textContent = Math.round((by - hy) * scale);
+    gr.textContent = gripCur > 0.5 ? 'kapalı' : 'açık';
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+
+</body>
+</html>
