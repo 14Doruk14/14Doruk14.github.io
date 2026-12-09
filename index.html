@@ -454,9 +454,9 @@ figcaption { font-family: var(--f-mono); font-size: 12px; color: var(--muted); m
         <span class="more">Ayrıntıları aç</span>
       </article>
 
-      <article class="card" data-id="valiz2" data-cat="robotik ros goruntu" tabindex="0" role="button" aria-label="Valiz 2 ayrıntıları">
+      <article class="card" data-id="valiz2" data-cat="robotik ros goruntu" tabindex="0" role="button" aria-label="Person-Following Suitcase ayrıntıları">
         <div class="card-top"><span class="where">Yeniden yazım</span><span class="status wip">Gazebo testleri</span></div>
-        <h3>Valiz 2</h3>
+        <h3>Person-Following Suitcase</h3>
         <p>İlk valizi her parçasını anlayarak sıfırdan yazdığım sürüm. Kalman + görünüm + Macar eşlemeli takipçi hazır, şimdi Gazebo'da kameralı robotla deneniyor.</p>
         <div class="tags"><span class="tag">ROS 2</span><span class="tag">Kalman</span><span class="tag">ReID</span><span class="tag">Gazebo</span></div>
         <span class="more">Ayrıntıları aç</span>
@@ -602,8 +602,8 @@ const P = {
     tags: ["Python", "OpenCV", "YOLO", "Kalman", "Raspberry Pi"]
   },
   "valiz2": {
-    where: "Yeniden yazım", status: ["wip", "Gazebo testleri"], title: "Valiz 2",
-    sub: "Valiz projesini her satırını anlayarak, adım adım baştan yazmak.",
+    where: "Yeniden yazım", status: ["wip", "Gazebo testleri"], title: "Person-Following Suitcase",
+    sub: "Sahibini tanıyıp peşinden gelen valiz; ilk sürümü her satırını anlayarak adım adım baştan yazmak (Valiz 2).",
     media: [["media/valiz_takip.webp", "adim3b_video.py çıktısı: YOLO11n tespiti (yeşil), Kalman kutusu (turuncu), hız ve kayıp kare sayacı"]],
     lab: ["kalman", "Kalman kutusu: ölçüm kaybolunca tahmin sürüyor, geri gelince yeniden kilitleniyor"],
     text: ["İlk sürümde çalışan ama tam anlamadığım parçaları tek tek yeniden yazdım: kamera kaynağı, kişi tespiti, Kalman kutusu, eşleme kapısı ve ölçüm araçları.",
@@ -723,7 +723,7 @@ const P = {
   }
 };
 const REPOS = {
-  "robot-kol": "Vision-Guided-Robot-Arm", "robot-kol-2": "Vision-Guided-Robot-Arm-v2", "valiz2": "Valiz2",
+  "robot-kol": "Vision-Guided-Robot-Arm", "robot-kol-2": "Vision-Guided-Robot-Arm-v2", "valiz2": "Person-Following-Suitcase",
   "oda-kesif": "ROS2-Room-Exploration-Robot", "irs": "IRS-Computer-Vision", "p14": "P14-DCT-Image-Compression"
 };
 const ORDER = ["robot-kol", "oda-kesif", "valiz", "valiz2", "robot-kol-2", "irs", "p14", "souls-hug", "ros-sim", "pid", "yolo-kol", "esp-kutu", "cnn", "ne555"];
