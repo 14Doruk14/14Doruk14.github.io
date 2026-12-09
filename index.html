@@ -6,6 +6,7 @@
 <meta name="description" content="Doruk Öğüt: robotik, gömülü sistemler, ROS 2 ve görüntü işleme projeleri.">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <title>Doruk Öğüt Projeler</title>
+<meta name="claude:search" content="Robotik, gömülü sistemler, ROS 2 ve görüntü işleme projelerini gösteren kişisel portfolyo sayfası. Proje kartlarına tıklanınca yanda ayrıntı paneli açılıyor; görseller, canlı canvas animasyonları ve ilerleme listeleri var. Koyu, teknik bir proje vitrini.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -454,19 +455,19 @@ figcaption { font-family: var(--f-mono); font-size: 12px; color: var(--muted); m
       </article>
 
       <article class="card" data-id="valiz2" data-cat="robotik ros goruntu" tabindex="0" role="button" aria-label="Valiz 2 ayrıntıları">
-        <div class="card-top"><span class="where">Yeniden yazım</span><span class="status wip">ROS aşaması</span></div>
+        <div class="card-top"><span class="where">Yeniden yazım</span><span class="status wip">Gazebo testleri</span></div>
         <h3>Valiz 2</h3>
-        <p>İlk valizi her parçasını anlayarak sıfırdan yazdığım sürüm. Kalman filtreli takip hazır, modüller ROS 2 düğümlerine bölünüyor.</p>
-        <div class="tags"><span class="tag">ROS 2</span><span class="tag">Kalman</span><span class="tag">IoU eşleme</span></div>
+        <p>İlk valizi her parçasını anlayarak sıfırdan yazdığım sürüm. Kalman + görünüm + Macar eşlemeli takipçi hazır, şimdi Gazebo'da kameralı robotla deneniyor.</p>
+        <div class="tags"><span class="tag">ROS 2</span><span class="tag">Kalman</span><span class="tag">ReID</span><span class="tag">Gazebo</span></div>
         <span class="more">Ayrıntıları aç</span>
       </article>
 
       <article class="card" data-id="robot-kol-2" data-cat="gomulu robotik" tabindex="0" role="button" aria-label="Robot Kol 2 ayrıntıları">
-        <div class="thumb"><img src="media/kol_eklemleri.jpg" alt="Kolun ölçüm noktaları ve servo kanalları işaretlenmiş fotoğrafı" loading="lazy"></div>
-        <div class="card-top"><span class="where">Yeniden yazım</span><span class="status wip">Komut katmanı</span></div>
+        <div class="thumb"><img src="media/kol2_siniflandirma.jpg" alt="Gazebo kamerasında küp ve silindirlerin sınıflandırılması" loading="lazy"></div>
+        <div class="card-top"><span class="where">Yeniden yazım</span><span class="status wip">Görev düğümü</span></div>
         <h3>Robot Kol 2</h3>
-        <p>Bitirme kolunun firmware dahil sıfırdan yazılan ikinci sürümü. STM32'de DMA ile UART alımı hazır.</p>
-        <div class="tags"><span class="tag">C</span><span class="tag">STM32</span><span class="tag">DMA</span></div>
+        <p>Bitirme kolunun simülasyon önce, sıfırdan yazılan ikinci sürümü. Gazebo'da nesneler 8/8 doğru tanınıyor, kol ulaşabildiklerini tepsilere ayırıyor.</p>
+        <div class="tags"><span class="tag">STM32</span><span class="tag">ROS 2</span><span class="tag">OpenCV</span><span class="tag">PPO</span></div>
         <span class="more">Ayrıntıları aç</span>
       </article>
 
@@ -601,28 +602,32 @@ const P = {
     tags: ["Python", "OpenCV", "YOLO", "Kalman", "Raspberry Pi"]
   },
   "valiz2": {
-    where: "Yeniden yazım", status: ["wip", "ROS aşaması"], title: "Valiz 2",
+    where: "Yeniden yazım", status: ["wip", "Gazebo testleri"], title: "Valiz 2",
     sub: "Valiz projesini her satırını anlayarak, adım adım baştan yazmak.",
     media: [["media/valiz_takip.webp", "adim3b_video.py çıktısı: YOLO11n tespiti (yeşil), Kalman kutusu (turuncu), hız ve kayıp kare sayacı"]],
     lab: ["kalman", "Kalman kutusu: ölçüm kaybolunca tahmin sürüyor, geri gelince yeniden kilitleniyor"],
     text: ["İlk sürümde çalışan ama tam anlamadığım parçaları tek tek yeniden yazdım: kamera kaynağı, kişi tespiti, Kalman kutusu, eşleme kapısı ve ölçüm araçları.",
-           "Gerçek kayıtlar üzerinde eski IoU eşlemesiyle yenisini karşılaştırdım. Şimdi modüller ROS 2 düğümlerine bölünüyor: video yayıncısı, tespit düğümü ve takip düğümü konu üzerinden konuşuyor."],
-    steps: [["Kamera ve kayıt", "Canlı kamera ya da video dosyası aynı arayüzden."], ["Tespit", "Kişi kutuları."], ["Kalman kutusu", "Kör etme testiyle doğrulandı."], ["ROS 2 düğümleri", "video_yayinci → tespit → takip."]],
-    specs: [["Paket", "valiz_ros (rclpy)"], ["Yöntem", "Her adım ayrı dosya, ayrı test"]],
-    prog: [["done", "Kamera, tespit, Kalman, eşleme"], ["done", "Gerçek videoda ölçüm"], ["now", "ROS 2 düğümlerine bölme"], ["", "Motor sürücü düğümü"]],
-    tags: ["ROS 2", "Python", "Kalman", "IoU"]
+           "Takipçiyi SORT mantığıyla yeniden kurdum: her kişinin Kalman izi var, eşleme IoU ile OSNet görünüm benzerliğinin karışımından bir maliyet tablosu üzerinden Macar algoritmasıyla yapılıyor. Kalabalık sahnelerde MOT16 dizileriyle sınadım.",
+           "Sonra hepsini ROS 2 düğümüne taşıdım ve Gazebo'da kameralı, diferansiyel sürüşlü bir valiz modeli ile yürüyen bir insan (actor) kurdum. OSNet'in iş parçacığı ayarını düzelterek WSL'de hızı 14'ten 32 FPS'e çıkardım. Şimdi kamera eğimi ve görüş alanı için ölçüm düzeneği kuruluyor."],
+    steps: [["Tespit", "YOLO11n kişi kutuları."], ["Görünüm", "OSNet ReID vektörü, sahip galerisi."], ["SORT takipçi", "Kalman izleri, IoU + görünüm maliyeti, Macar eşleme."], ["ROS 2 düğümü", "Kamera → takip → /cmd_vel."], ["Gazebo", "Kameralı diff-drive valiz, yürüyen actor, ölçüm."]],
+    specs: [["Paket", "valiz_ros (rclpy)"], ["Simülasyon", "ROS 2 Jazzy, Gazebo Harmonic, WSL"], ["Donanım planı", "ESP32, BTS7960 sürücü, enkoderli JGB37-520 motorlar"], ["Yöntem", "Her adım ayrı dosya, ayrı test"]],
+    prog: [["done", "Kamera, tespit, Kalman, ReID"], ["done", "SORT takipçi (Kalman + görünüm + Macar)"], ["done", "ROS 2 düğümü ve Gazebo dünyası"], ["now", "Gazebo'da ölçüm: kamera eğimi, görüş alanı"], ["", "Pekiştirmeli öğrenmeyle arama davranışı"], ["", "ESP32 motor sürücü ve gerçek test"]],
+    tags: ["ROS 2", "Gazebo", "Python", "Kalman", "OSNet", "Macar algoritması"]
   },
   "robot-kol-2": {
-    where: "Yeniden yazım", status: ["wip", "Komut katmanı"], title: "Robot Kol 2",
-    sub: "Bitirme kolunun firmware'ini temiz katmanlarla sıfırdan yazmak.",
-    media: [["media/kol_eklemleri.jpg", "Ölçüm noktaları: hangi servo hangi çubuğu oynatıyor"]],
-    lab: ["packet", "UART baytları DMA ile dairesel tampona düşer, ana döngü satırı ayrıştırır"],
-    text: ["İlk sürümdeki UART'ın gürültüden sonra kilitlenmesi beni alım katmanını baştan düşünmeye itti. Yeni sürümde DMA dairesel tampona yazıyor, ana döngü NDTR'den konumu okuyor, hata geri çağrısı yalnızca işaret koyuyor.",
-           "Sırada komut ayrıştırıcı ve eşzamanlı rampa katmanı var."],
-    steps: [["Saat ve çevre birimleri", "HSE 8 MHz → 168 MHz, USART2, I2C1."], ["UART DMA alımı", "Dairesel tampon, NDTR ile okuma."], ["Komut katmanı", "Satır ayrıştırma ve hata kodları."], ["Hareket katmanı", "Sınır kontrolü ve smoothstep rampa."]],
-    specs: [["MCU", "STM32F407G-DISC1"], ["IDE", "STM32CubeIDE, HAL"]],
-    prog: [["done", "Adım 1–2: kurulum ve PCA9685"], ["done", "UART DMA alımı"], ["now", "Komutlar"], ["", "Rampa ve sınırlar"]],
-    tags: ["C", "STM32 HAL", "DMA", "UART", "I²C"]
+    where: "Yeniden yazım", status: ["wip", "Görev düğümü"], title: "Robot Kol 2",
+    sub: "Bitirme kolunu her katmanı anlaşılarak, önce simülasyonda sıfırdan kurmak.",
+    media: [["media/kol2_siniflandirma.jpg", "Gazebo tepe kamerası: renk türün tersi ve bir küp 30° dönük olsa da 8 nesnenin 8'i doğru sınıflandı", "wide"],
+            ["media/kol2_gorev_plani.jpg", "Görev planı: yeşil numaralılar alınacak sırayla, kırmızı çarpılar kolun erişimi dışında", "wide"],
+            ["media/kol_eklemleri.jpg", "Ölçüm noktaları: hangi servo hangi çubuğu oynatıyor"]],
+    lab: ["packet", "Sistemde akan veri: kameradan Pi'ye görüntü, Pi'den STM32'ye komut, servolara PWM"],
+    text: ["STM32 tarafını yeniden yazdım: UART baytları DMA ile dairesel tampona düşüyor, satır ayrıştırıcı M, H, S, X komutlarını işliyor, dört eklem sınır kontrolüyle aynı anda smoothstep rampayla hareket ediyor. Gerçek kart gelmeden önce aynı protokolü konuşan sahte bir STM32 yazdım; Pi kodu onunla sınanıyor.",
+           "Kolun URDF modeli RViz'de, sahne Gazebo'da. Tepe kamerasıyla homografi kuruldu; nesneler doygunluk maskesiyle ayrılıyor, paralaks düzeltmesi ve parlak üst yüz merkezi konum hatasını 4 mm'den 0,1 mm'nin altına indirdi. Biçim döndürmeden etkilenmeyen bir dolgunluk oranıyla (alan / en küçük döndürülmüş dikdörtgen), renk ise ton medyanıyla bulunuyor; zor test sahnesinde 8/8 doğru.",
+           "Ters kinematikten geçen hareket planı her nesne için altı ara nokta üretiyor; biri erişilemezse nesne hiç denenmiyor. Ayrıca bir yan dal olarak Gymnasium ortamında PPO ile hedefe uzanmayı öğrenen bir ajan eğittim: rastgele ajan 100 hedefin hiçbirine ulaşamazken PPO 93'üne ortalama 2,7 mm hatayla ulaşıyor."],
+    steps: [["Tepe kamerası", "Boş tahtadan homografi, piksel → mm."], ["Tanıma", "Maske, üst yüz, dolgunluk, renk, yükseklik."], ["Planlama", "En yakın önce, 6 ara nokta, erişim kontrolü."], ["Ters kinematik", "Newton yöntemiyle model açıları."], ["UART → STM32", "M,taban,omuz,dirsek,kıskaç; smoothstep rampa."]],
+    specs: [["MCU", "STM32F407, HAL, DMA"], ["Pi", "Raspberry Pi 5, Python, OpenCV"], ["Simülasyon", "ROS 2 Jazzy, RViz, Gazebo Harmonic"], ["Konum hatası", "simülasyonda 0,01–0,08 mm"], ["RL", "Gymnasium + Stable-Baselines3 PPO"]],
+    prog: [["done", "STM32: DMA alım, komutlar, rampa, sınırlar"], ["done", "Kinematik, URDF, RViz ve Gazebo"], ["done", "Homografi, tespit, sınıflandırma (8/8)"], ["done", "Görev planı ve PPO deneyi"], ["now", "ROS görev düğümü: kol RViz'de, nesne Gazebo'da taşınıyor"], ["", "Gerçek kolda kalibrasyon ve kamera"], ["", "Hareketli taban ve engelden kaçınma"]],
+    tags: ["C", "STM32 HAL", "ROS 2", "Gazebo", "OpenCV", "Homografi", "Ters kinematik", "PPO"]
   },
   "irs": {
     where: "RoboMaster · IRS", status: ["ok", "Çalışıyor"], title: "Işık Çubuğu ve Zırh Tespiti",
