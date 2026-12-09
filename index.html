@@ -418,22 +418,21 @@ figcaption { font-family: var(--f-mono); font-size: 12px; color: var(--muted); m
     </div>
 
     <div class="grid" id="grid">
-      <article class="card feature" data-id="robot-kol" data-cat="robotik gomulu goruntu" tabindex="0" role="button" aria-label="Ayıklayan Robot Kol ayrıntıları">
+      <article class="card feature" data-id="robot-kol-2" data-cat="robotik gomulu goruntu ros" tabindex="0" role="button" aria-label="Robot Kol 2 ayrıntıları">
         <div class="col">
-          <div class="card-top"><span class="where">Bitirme projesi</span><span class="status wip">Kalibrasyonda</span></div>
-          <h3>Ayıklayan Robot Kol</h3>
-          <p>Satranç tahtası üzerindeki küp ve silindirleri kamerayla tanıyıp ayrı kutulara taşıyan 4 servolu kol. Nesne tespiti YOLO yerine kendi yazdığım görüntü işleme hattında; eklem açıları elle türetilmiş ters kinematik tablosundan geliyor.</p>
+          <div class="card-top"><span class="where">Bitirme projesi</span><span class="status wip">Görev düğümü</span></div>
+          <h3>Robot Kol 2</h3>
+          <p>Satranç tahtası üzerindeki küp ve silindirleri kamerayla tanıyıp ayrı tepsilere taşıyan 4 servolu kol. İkinci sürümde her katmanı sıfırdan, önce simülasyonda kuruyorum: Gazebo'da nesneler 8/8 doğru tanınıyor, konum hatası 0,1 mm'nin altında, kol ulaşabildiklerini tepsilere ayırıyor.</p>
           <div class="flow" aria-label="Sistem akışı">
-            <span class="node">Kamera</span><span class="bus">USB</span>
+            <span class="node">Kamera</span><span class="bus">CSI</span>
             <span class="node">Raspberry Pi 5</span><span class="bus">UART</span>
-            <span class="node">STM32F407</span><span class="bus">I²C</span>
-            <span class="node">PCA9685</span><span class="bus">PWM</span>
+            <span class="node">STM32F407</span><span class="bus">PWM</span>
             <span class="node">4× Servo</span>
           </div>
-          <div class="tags"><span class="tag">Python</span><span class="tag">OpenCV</span><span class="tag">C · HAL</span><span class="tag">Ters kinematik</span></div>
+          <div class="tags"><span class="tag">Python</span><span class="tag">OpenCV</span><span class="tag">C · HAL</span><span class="tag">ROS 2</span><span class="tag">Ters kinematik</span></div>
           <span class="more">Ayrıntıları aç</span>
         </div>
-        <div class="thumb"><img src="media/kol_foto.jpg" alt="3B baskı robot kol, servolar ve PCA9685 kartı" loading="lazy"></div>
+        <div class="thumb"><img src="media/kol_foto.jpg" alt="3B baskı robot kol ve servolar" loading="lazy"></div>
       </article>
 
       <article class="card" data-id="oda-kesif" data-cat="robotik ros" tabindex="0" role="button" aria-label="Otonom Oda Keşfi ayrıntıları">
@@ -445,29 +444,11 @@ figcaption { font-family: var(--f-mono); font-size: 12px; color: var(--muted); m
         <span class="more">Ayrıntıları aç</span>
       </article>
 
-      <article class="card" data-id="valiz" data-cat="robotik goruntu" tabindex="0" role="button" aria-label="Kişi Takip Eden Valiz ayrıntıları">
-        <div class="thumb"><img src="media/valiz_takip.webp" alt="YOLO ve Kalman kutularıyla kişi takibi" loading="lazy"></div>
-        <div class="card-top"><span class="where">Kişisel proje</span><span class="status wip">Geliştiriliyor</span></div>
-        <h3>Kişi Takip Eden Valiz</h3>
-        <p>Sahibini kamerayla tanıyıp mesafesini koruyarak arkasından gelen tekerlekli valiz robotu.</p>
-        <div class="tags"><span class="tag">YOLO</span><span class="tag">Kalman</span><span class="tag">Raspberry Pi</span></div>
-        <span class="more">Ayrıntıları aç</span>
-      </article>
-
       <article class="card" data-id="valiz2" data-cat="robotik ros goruntu" tabindex="0" role="button" aria-label="Person-Following Suitcase ayrıntıları">
         <div class="card-top"><span class="where">Yeniden yazım</span><span class="status wip">Gazebo testleri</span></div>
         <h3>Person-Following Suitcase</h3>
         <p>İlk valizi her parçasını anlayarak sıfırdan yazdığım sürüm. Kalman + görünüm + Macar eşlemeli takipçi hazır, şimdi Gazebo'da kameralı robotla deneniyor.</p>
         <div class="tags"><span class="tag">ROS 2</span><span class="tag">Kalman</span><span class="tag">ReID</span><span class="tag">Gazebo</span></div>
-        <span class="more">Ayrıntıları aç</span>
-      </article>
-
-      <article class="card" data-id="robot-kol-2" data-cat="gomulu robotik" tabindex="0" role="button" aria-label="Robot Kol 2 ayrıntıları">
-        <div class="thumb"><img src="media/kol2_siniflandirma.jpg" alt="Gazebo kamerasında küp ve silindirlerin sınıflandırılması" loading="lazy"></div>
-        <div class="card-top"><span class="where">Yeniden yazım</span><span class="status wip">Görev düğümü</span></div>
-        <h3>Robot Kol 2</h3>
-        <p>Bitirme kolunun simülasyon önce, sıfırdan yazılan ikinci sürümü. Gazebo'da nesneler 8/8 doğru tanınıyor, kol ulaşabildiklerini tepsilere ayırıyor.</p>
-        <div class="tags"><span class="tag">STM32</span><span class="tag">ROS 2</span><span class="tag">OpenCV</span><span class="tag">PPO</span></div>
         <span class="more">Ayrıntıları aç</span>
       </article>
 
@@ -559,25 +540,6 @@ figcaption { font-family: var(--f-mono); font-size: 12px; color: var(--muted); m
 <script>
 /* =================== Proje ayrıntıları =================== */
 const P = {
-  "robot-kol": {
-    where: "Bitirme projesi", status: ["wip", "Kalibrasyonda"], title: "Ayıklayan Robot Kol",
-    sub: "Kamerayla gören, kendi kinematiğiyle uzanan, küpleri silindirlerden ayıran kol.",
-    media: [["media/kol_foto.jpg", "Gerçek kol: EEZYbotARM MK1 tipi 3B baskı gövde, SG90 servolar ve PCA9685"],
-            ["media/kiskac_model.jpg", "Kıskaç v5 modeli: tam açık, iç açıklık 79 mm, M tutma merkezi"],
-            ["media/kol_eklemleri.jpg", "Kalibrasyon için işaretlenmiş eklem noktaları ve servo kanalları"]],
-    lab: ["packet", "Sistemde akan veri: Pi'den STM32'ye komut, STM32'den servolara PWM"],
-    stl: [["media/kol_kapali.stl.txt", "Kıskaç kapalı · 4 mm"], ["media/kol_acik.stl.txt", "Kıskaç açık · 79 mm"]],
-    text: ["Görev: satranç tahtasında kolun erişebildiği karelerdeki küp ve silindirleri bul, sınıflandır ve ayrı kutulara koy. Hazır YOLO yok; görüntü işleme hattı homografi, bölütleme ve kontur dairesellik ölçüsü (4πA/P²) ile kendi yazdığım kod.",
-           "Kol paralel çubuklu olduğu için uç tabla duruşa göre eğiliyor. Bu yüzden ileri kinematiği modelden birebir Python'a taşıdım ve 0,5° ızgaralı bir IK tablosu kurdum. 2.501 açı çiftinin 787'sinde mekanizma kapanmıyor; tablo bu bölgeye 3°'den fazla yaklaşmıyor."],
-    steps: [["Pi 5 görüntüyü alır", "Homografi ile pikselden milimetreye geçer, nesneyi sınıflandırır."],
-            ["IK tablosu açıları bulur", "Hedef nokta kıskacın M tutma merkezi; geçersiz bölgeden pay bırakılır."],
-            ["UART ile komut", "M,taban,omuz,dirsek,kıskaç satırı 115200 baud ile gider."],
-            ["STM32 rampalar", "DMA'lı alım, sınır kontrolü, dört eklemin aynı anda smoothstep hareketi."],
-            ["DONE ile döngü kapanır", "Pi bir sonraki nesneye geçer."]],
-    specs: [["MCU", "STM32F407 @ 168 MHz, HAL"], ["Pi", "Raspberry Pi 5, Python, OpenCV, pyserial"], ["Bus", "UART 115200 8N1 · I²C 400 kHz · PWM 50 Hz"], ["Protokol", "P, M, H, S, X komutları; OK / DONE / ERR cevapları"]],
-    prog: [["done", "UART protokolü kartta doğrulandı (20/20 ping)"], ["done", "Gürültüye dayanıklı DMA alımı"], ["done", "IK tablosu ve kıskaç tutma noktası"], ["now", "Servo ↔ model açısı kalibrasyonu"], ["", "Kamera homografisi ve nesne tespiti"], ["", "Uçtan uca al-bırak"]],
-    tags: ["Python", "OpenCV", "C", "STM32 HAL", "Ters kinematik", "3B baskı"]
-  },
   "oda-kesif": {
     where: "ROS 2 Jazzy · Gazebo", status: ["wip", "Keşif döngüsü"], title: "Otonom Oda Keşfi",
     sub: "Haritası olmayan bir odada robotun bilinmeyene doğru kendi kendine gitmesi.",
@@ -589,17 +551,6 @@ const P = {
     specs: [["Ortam", "ROS 2 Jazzy, Gazebo, WSL Ubuntu 24.04"], ["Paketler", "rclpy, nav_msgs, tf2_ros, Nav2"], ["Test", "pytest ile sınır tespiti birim testleri"]],
     prog: [["done", "Sınır tespiti ve birim testleri"], ["done", "En iyi sınırı seç, Nav2 ile git"], ["now", "Sınır kalmayana kadar döngüde keşif"], ["", "Kamerayla kırmızı hedefi bul, haritaya kaydet"], ["", "İkinci turda doğrudan hedefe git"]],
     tags: ["ROS 2", "Nav2", "SLAM", "Gazebo", "NumPy", "pytest"]
-  },
-  "valiz": {
-    where: "Kişisel proje", status: ["wip", "Geliştiriliyor"], title: "Kişi Takip Eden Valiz",
-    sub: "Sahibini kalabalıkta kaybetmeden peşinden gelen valiz.",
-    media: [["media/valiz_takip.webp", "Gerçek kayıtta takip: yeşil ince kutu YOLO, turuncu kalın kutu Kalman. Kişi kadrajdan çıkınca Kalman tahmini sürdürüyor."], ["media/valiz_test.webp", "İşlenmemiş test kaydı"]],
-    lab: ["kalman", "Yeşil: YOLO ölçümü · Turuncu: Kalman tahmini · Kişi görünmediğinde tahmin devam ediyor"],
-    text: ["Kamera görüntüsünde kişiler YOLO ile bulunuyor. Sahibi ilk karede kilitleniyor ve sonraki karelerde kutular IoU ile eşleştiriliyor.",
-           "Biri önünden geçtiğinde ya da tespit bir iki kare kaçtığında Kalman filtresi kutunun nereye gideceğini tahmin ediyor. Valiz bu sayede sahibini başka birine karıştırmadan takibe devam ediyor."],
-    steps: [["Tespit", "YOLO her karede kişi kutularını verir."], ["Eşleme", "Önceki kutuyla IoU ve kapı eşiği."], ["Tahmin", "Sabit hızlı Kalman modeli kayıpları doldurur."], ["Sürüş", "Kutu merkezi ve boyutundan yön ve mesafe."]],
-    specs: [["Algı", "YOLO + Kalman + IoU"], ["Donanım", "Raspberry Pi, kamera, diferansiyel tahrik"]],
-    tags: ["Python", "OpenCV", "YOLO", "Kalman", "Raspberry Pi"]
   },
   "valiz2": {
     where: "Yeniden yazım", status: ["wip", "Gazebo testleri"], title: "Person-Following Suitcase",
@@ -615,11 +566,14 @@ const P = {
     tags: ["ROS 2", "Gazebo", "Python", "Kalman", "OSNet", "Macar algoritması"]
   },
   "robot-kol-2": {
-    where: "Yeniden yazım", status: ["wip", "Görev düğümü"], title: "Robot Kol 2",
+    where: "Bitirme projesi", status: ["wip", "Görev düğümü"], title: "Robot Kol 2",
     sub: "Bitirme kolunu her katmanı anlaşılarak, önce simülasyonda sıfırdan kurmak.",
     media: [["media/kol2_siniflandirma.jpg", "Gazebo tepe kamerası: renk türün tersi ve bir küp 30° dönük olsa da 8 nesnenin 8'i doğru sınıflandı", "wide"],
             ["media/kol2_gorev_plani.jpg", "Görev planı: yeşil numaralılar alınacak sırayla, kırmızı çarpılar kolun erişimi dışında", "wide"],
+            ["media/kol_foto.jpg", "Gerçek kol: EEZYbotARM MK1 tipi 3B baskı gövde ve SG90 servolar"],
+            ["media/kiskac_model.jpg", "Kıskaç v5 modeli: tam açık, iç açıklık 79 mm, M tutma merkezi"],
             ["media/kol_eklemleri.jpg", "Ölçüm noktaları: hangi servo hangi çubuğu oynatıyor"]],
+    stl: [["media/kol_kapali.stl.txt", "Kıskaç kapalı · 4 mm"], ["media/kol_acik.stl.txt", "Kıskaç açık · 79 mm"]],
     lab: ["packet", "Sistemde akan veri: kameradan Pi'ye görüntü, Pi'den STM32'ye komut, servolara PWM"],
     text: ["STM32 tarafını yeniden yazdım: UART baytları DMA ile dairesel tampona düşüyor, satır ayrıştırıcı M, H, S, X komutlarını işliyor, dört eklem sınır kontrolüyle aynı anda smoothstep rampayla hareket ediyor. Gerçek kart gelmeden önce aynı protokolü konuşan sahte bir STM32 yazdım; Pi kodu onunla sınanıyor.",
            "Kolun URDF modeli RViz'de, sahne Gazebo'da. Tepe kamerasıyla homografi kuruldu; nesneler doygunluk maskesiyle ayrılıyor, paralaks düzeltmesi ve parlak üst yüz merkezi konum hatasını 4 mm'den 0,1 mm'nin altına indirdi. Biçim döndürmeden etkilenmeyen bir dolgunluk oranıyla (alan / en küçük döndürülmüş dikdörtgen), renk ise ton medyanıyla bulunuyor; zor test sahnesinde 8/8 doğru.",
@@ -723,10 +677,10 @@ const P = {
   }
 };
 const REPOS = {
-  "robot-kol": "Vision-Guided-Robot-Arm", "robot-kol-2": "Vision-Guided-Robot-Arm-v2", "valiz2": "Person-Following-Suitcase",
+  "robot-kol-2": "Vision-Guided-Robot-Arm-v2", "valiz2": "Person-Following-Suitcase",
   "oda-kesif": "ROS2-Room-Exploration-Robot", "irs": "IRS-Computer-Vision", "p14": "P14-DCT-Image-Compression"
 };
-const ORDER = ["robot-kol", "oda-kesif", "valiz", "valiz2", "robot-kol-2", "irs", "p14", "souls-hug", "ros-sim", "pid", "yolo-kol", "esp-kutu", "cnn", "ne555"];
+const ORDER = ["robot-kol-2", "oda-kesif", "valiz2", "irs", "p14", "souls-hug", "ros-sim", "pid", "yolo-kol", "esp-kutu", "cnn", "ne555"];
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
